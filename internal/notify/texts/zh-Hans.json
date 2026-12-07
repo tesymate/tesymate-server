@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "一台手机",
+    "added": " 补充 %.1f kWh。",
+    "at": "（%s）",
+    "chargePort": "充电口",
+    "dCharging": "充电中",
+    "dChargingUntil": "充电中，%s 充满（%s）",
+    "dClimateOff": "空调已关闭",
+    "dClimateOn": "空调已开启",
+    "dClosed": "车门车窗已关闭",
+    "dComplete": "充电完成",
+    "dDrain": "停车 %[2]d 小时掉电 %[1]d%%",
+    "dInside": "车内 %s",
+    "dLimit": "（上限 %d%%）",
+    "dLocked": "已上锁",
+    "dOpen": "⚠ 未关闭：%s",
+    "dOutside": "车外 %s",
+    "dParkedDays": "已停放 %d 天",
+    "dParkedHours": "已停放 %d 小时",
+    "dPlugged": "已插枪",
+    "dRange": "约 %s",
+    "dScheduled": "已插枪，%s 开始",
+    "dSentry": "哨兵模式已开启",
+    "dSentryOff": "哨兵模式已关闭",
+    "dTemps": "车外 %s · 车内 %s",
+    "dTempsAt": "（%s 测量）",
+    "dTires": "⚠ 胎压：%s",
+    "dUnlocked": "未上锁 ⚠",
+    "dUnplugged": "未插枪",
+    "dUpdate": "软件 %s 可安装",
+    "doors": "车门",
+    "efficiency": "效率 %s",
+    "fl": "左前",
+    "fr": "右前",
+    "frunk": "前备箱",
+    "limit": " 上限：%d%%。",
+    "pct": "%d%%",
+    "range": "（%s）",
+    "rl": "左后",
+    "rr": "右后",
+    "sentry": " 哨兵模式已开启。",
+    "sentryOff": "哨兵模式已关闭。",
+    "sentryOn": "哨兵模式已开启。",
+    "thousands": ",",
+    "trunk": "后备箱",
+    "unknown": "未知",
+    "used": "，电量下降 %d%%",
+    "wCharge": "%d 次充电",
+    "wCharges": "%d 次充电",
+    "wDrive": "%d 次行程",
+    "wDrives": "%d 次行程",
+    "wNone": "本周没有行程或充电。",
+    "wUsed": "消耗 %s kWh",
+    "windows": "车窗"
+  },
+  "params": {
+    "battery_low_percent": "电量低于",
+    "battery_low_range_km": "或续航低于",
+    "cabin_hot_celsius": "达到或高于",
+    "charge_almost_done_minutes": "剩余分钟",
+    "charge_port_open_minutes": "打开时长",
+    "climate_on_minutes": "开启时长",
+    "daily_summary_time": "时间",
+    "door_open_minutes": "打开时长",
+    "drain_percent": "一天内掉电",
+    "mqtt_lost_minutes": "断开时长",
+    "not_plugged_in_percent": "电量低于",
+    "not_plugged_in_time": "提醒时间",
+    "odometer_every_km": "每",
+    "scheduled_charge_minutes": "延迟分钟",
+    "supercharger_idle_minutes": "充电结束后时长",
+    "tire_pressure_min_bar": "最低胎压",
+    "unlocked_minutes": "解锁时长",
+    "weekly_summary_day": "星期",
+    "weekly_summary_time": "时间",
+    "window_open_minutes": "车窗打开时长"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "新的 API 密钥",
+      "body": "已创建新的 API 密钥：%s。"
+    },
+    "battery_low": {
+      "title": "电量低",
+      "body": "停车时电量为 %d%%%s。"
+    },
+    "cabin_hot": {
+      "title": "车内过热",
+      "body": "停车时车内温度为 %s。"
+    },
+    "car_unlocked": {
+      "title": "车辆未上锁",
+      "body": "已解锁 %d 分钟，车内无人。"
+    },
+    "car_update_available": {
+      "title": "有可用的软件更新",
+      "body": "Tesla 软件 %s 已可安装。"
+    },
+    "car_updated": {
+      "title": "软件已更新",
+      "body": "Tesla 软件已从 %s 更新到 %s。"
+    },
+    "channel_failing": {
+      "title": "通知渠道出错",
+      "body": "%s（%s）连续三次失败：%s"
+    },
+    "charge_almost_done": {
+      "title": "即将充满",
+      "body": "距离 %[2]s 约还需 %[1]d 分钟（当前 %[3]s）。"
+    },
+    "charge_finished": {
+      "title": "充电已停止",
+      "body": "充电在 %s 时停止。%s"
+    },
+    "charge_interrupted": {
+      "title": "充电中断",
+      "body": "充电器在 %s 时断电。%s"
+    },
+    "charge_limit_reached": {
+      "title": "充电完成",
+      "body": "已达到充电上限：%s。%s"
+    },
+    "charge_port_open": {
+      "title": "充电口未关",
+      "body": "充电口已打开 %d 分钟，未插充电线。"
+    },
+    "charge_started": {
+      "title": "开始充电",
+      "body": "从 %s 开始充电。%s"
+    },
+    "climate_left_on": {
+      "title": "空调未关",
+      "body": "车内无人，空调已开启 %d 分钟。"
+    },
+    "daily_summary": {
+      "title": "每日状态",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "数据已恢复",
+      "body": "TeslaMate 已重新开始记录数据。"
+    },
+    "data_stale": {
+      "title": "TeslaMate 无数据",
+      "body": "TeslaMate 已有 %d 小时未记录任何数据。"
+    },
+    "db_recovered": {
+      "title": "数据库已恢复",
+      "body": "服务器已重新连上数据库。"
+    },
+    "db_unreachable": {
+      "title": "无法连接数据库",
+      "body": "服务器已有 %d 分钟无法连接数据库：TeslaMate 数据和设置不可用。"
+    },
+    "door_open": {
+      "title": "未关闭",
+      "body": "停车时已打开 %d 分钟：%s。"
+    },
+    "drive_summary": {
+      "title": "行程结束",
+      "body": "%[2]d 分钟行驶 %[1]s%[3]s。"
+    },
+    "geofence_entered": {
+      "title": "已到达",
+      "body": "已到达 %s。"
+    },
+    "geofence_left": {
+      "title": "已出发",
+      "body": "已离开 %s。"
+    },
+    "live_session": {
+      "title": "实时充电与驾驶（Android）",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT 连接中断",
+      "body": "已有 %d 分钟未连接 MQTT 代理：实时数据和提醒已暂停。"
+    },
+    "mqtt_recovered": {
+      "title": "MQTT 已重新连接",
+      "body": "实时数据和提醒已恢复。"
+    },
+    "not_plugged_in": {
+      "title": "未插充电线",
+      "body": "电量为 %d%%，车辆未插充电线。"
+    },
+    "odometer_milestone": {
+      "title": "里程里程碑",
+      "body": "车辆已超过 %s。"
+    },
+    "phone_paired": {
+      "title": "手机已配对",
+      "body": "%s 现在会收到此服务器的通知。"
+    },
+    "scheduled_charge_missed": {
+      "title": "预约充电未开始",
+      "body": "车辆已插枪，但预约时间过去 %d 分钟后仍未开始充电。"
+    },
+    "sentry_changed": {
+      "title": "哨兵模式",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate 服务器更新",
+      "body": "Tesymate 服务器 %s 已发布。"
+    },
+    "server_updated": {
+      "title": "Tesymate 服务器已更新",
+      "body": "服务器现在运行 %s（之前为 %s）。"
+    },
+    "supercharger_idle": {
+      "title": "充电结束仍未拔枪",
+      "body": "充电已于 %d 分钟前结束，车辆仍插着充电线%s。可能会产生占位费。"
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate 报告问题",
+      "body": "TeslaMate 已将车辆标记为异常 %d 分钟。请查看 TeslaMate 日志。"
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate 更新",
+      "body": "TeslaMate %s 已发布。"
+    },
+    "teslamate_update_required": {
+      "title": "需要更新 TeslaMate",
+      "body": "你的 TeslaMate 低于 Tesymate 所需的 %s。"
+    },
+    "test": {
+      "title": "Tesymate 测试",
+      "body": "来自你服务器的通知工作正常。"
+    },
+    "tire_pressure_low": {
+      "title": "胎压过低",
+      "body": "请检查胎压：%s。"
+    },
+    "unusual_drain": {
+      "title": "电量异常下降",
+      "body": "停车 %[2]s 小时掉电 %[1]d%%（当前 %[3]d%%）。%[4]s"
+    },
+    "weekly_summary": {
+      "title": "本周概览",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "车窗未关",
+      "body": "停车时有车窗已打开 %d 分钟。"
+    }
+  }
+}

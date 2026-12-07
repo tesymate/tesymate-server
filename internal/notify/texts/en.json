@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "A phone",
+    "added": " Added %.1f kWh.",
+    "at": " at %s",
+    "chargePort": "the charge port",
+    "dCharging": "charging",
+    "dChargingUntil": "charging, done %s (%s)",
+    "dClimateOff": "climate off",
+    "dClimateOn": "climate on",
+    "dClosed": "doors and windows closed",
+    "dComplete": "charging complete",
+    "dDrain": "lost %[1]d%% in %[2]d h while parked",
+    "dInside": "inside %s",
+    "dLimit": " (limit %d%%)",
+    "dLocked": "locked",
+    "dOpen": "⚠ Open: %s",
+    "dOutside": "outside %s",
+    "dParkedDays": "parked for %d days",
+    "dParkedHours": "parked for %d h",
+    "dPlugged": "plugged in",
+    "dRange": "~%s",
+    "dScheduled": "plugged in, starts %s",
+    "dSentry": "Sentry Mode is on",
+    "dSentryOff": "Sentry Mode is off",
+    "dTemps": "outside %s · inside %s",
+    "dTempsAt": " (at %s)",
+    "dTires": "⚠ Tire pressure: %s",
+    "dUnlocked": "unlocked ⚠",
+    "dUnplugged": "not plugged in",
+    "dUpdate": "Software %s is ready to install",
+    "doors": "a door",
+    "efficiency": "efficiency %s",
+    "fl": "front left",
+    "fr": "front right",
+    "frunk": "the frunk",
+    "limit": " Limit: %d%%.",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "rear left",
+    "rr": "rear right",
+    "sentry": " Sentry Mode is on.",
+    "sentryOff": "Sentry Mode was turned off.",
+    "sentryOn": "Sentry Mode was turned on.",
+    "thousands": ",",
+    "trunk": "the trunk",
+    "unknown": "unknown",
+    "used": "; battery down %d%%",
+    "wCharge": "%d charge",
+    "wCharges": "%d charges",
+    "wDrive": "%d drive",
+    "wDrives": "%d drives",
+    "wNone": "No drives or charges this week.",
+    "wUsed": "%s kWh used",
+    "windows": "a window"
+  },
+  "params": {
+    "battery_low_percent": "Battery below",
+    "battery_low_range_km": "Or range below",
+    "cabin_hot_celsius": "At or above",
+    "charge_almost_done_minutes": "Minutes left",
+    "charge_port_open_minutes": "Open for",
+    "climate_on_minutes": "On for",
+    "daily_summary_time": "Time",
+    "door_open_minutes": "Open for",
+    "drain_percent": "Battery lost within a day",
+    "mqtt_lost_minutes": "Disconnected for",
+    "not_plugged_in_percent": "Battery below",
+    "not_plugged_in_time": "Remind at",
+    "odometer_every_km": "Every",
+    "scheduled_charge_minutes": "Minutes late",
+    "supercharger_idle_minutes": "Time after charging",
+    "tire_pressure_min_bar": "Lowest tire pressure",
+    "unlocked_minutes": "Unlocked for",
+    "weekly_summary_day": "Day",
+    "weekly_summary_time": "Time",
+    "window_open_minutes": "Window open for"
+  },
+  "types": {
+    "api_key_created": {
+      "body": "A new API key was created: %s.",
+      "title": "New API key"
+    },
+    "battery_low": {
+      "body": "The battery is at %d%%%s while parked.",
+      "title": "Battery low"
+    },
+    "cabin_hot": {
+      "body": "The cabin is at %s while parked.",
+      "title": "Hot cabin"
+    },
+    "car_unlocked": {
+      "body": "Unlocked for %d minutes with nobody inside.",
+      "title": "Car left unlocked"
+    },
+    "car_update_available": {
+      "body": "Tesla software %s is ready to install.",
+      "title": "Software update available"
+    },
+    "car_updated": {
+      "body": "Tesla software updated from %s to %s.",
+      "title": "Software updated"
+    },
+    "channel_failing": {
+      "body": "%s (%s) failed three times in a row: %s",
+      "title": "Notification channel failing"
+    },
+    "charge_almost_done": {
+      "body": "About %[1]d minutes left to %[2]s (now %[3]s).",
+      "title": "Charging almost done"
+    },
+    "charge_finished": {
+      "body": "Charging stopped at %s.%s",
+      "title": "Charging stopped"
+    },
+    "charge_interrupted": {
+      "body": "The charger lost power at %s.%s",
+      "title": "Charging interrupted"
+    },
+    "charge_limit_reached": {
+      "body": "Reached the charge limit: %s.%s",
+      "title": "Charging complete"
+    },
+    "charge_port_open": {
+      "body": "The charge port has been open for %d minutes with no cable.",
+      "title": "Charge port open"
+    },
+    "charge_started": {
+      "body": "Charging started at %s.%s",
+      "title": "Charging started"
+    },
+    "climate_left_on": {
+      "body": "Climate has been on for %d minutes with nobody in the car.",
+      "title": "Climate left on"
+    },
+    "daily_summary": {
+      "body": "%s",
+      "title": "Daily status"
+    },
+    "data_recovered": {
+      "body": "TeslaMate is recording data again.",
+      "title": "Data flowing again"
+    },
+    "data_stale": {
+      "body": "TeslaMate has recorded nothing for %d hours.",
+      "title": "No data from TeslaMate"
+    },
+    "db_recovered": {
+      "body": "The server reaches its database again.",
+      "title": "Database reachable again"
+    },
+    "db_unreachable": {
+      "body": "The server has not reached its database for %d minutes: TeslaMate data and settings are unavailable.",
+      "title": "Database unreachable"
+    },
+    "door_open": {
+      "body": "Open for %d minutes while parked: %s.",
+      "title": "Left open"
+    },
+    "drive_summary": {
+      "body": "%s in %d minutes%s.",
+      "title": "Drive finished"
+    },
+    "geofence_entered": {
+      "body": "Arrived at %s.",
+      "title": "Arrived"
+    },
+    "geofence_left": {
+      "body": "Left %s.",
+      "title": "Departed"
+    },
+    "live_session": {
+      "body": "%s",
+      "title": "Live charging and driving (Android)"
+    },
+    "mqtt_lost": {
+      "body": "No connection to the MQTT broker for %d minutes: live data and alerts are paused.",
+      "title": "MQTT connection lost"
+    },
+    "mqtt_recovered": {
+      "body": "Live data and alerts work again.",
+      "title": "MQTT connected again"
+    },
+    "not_plugged_in": {
+      "body": "The battery is at %d%% and the car is not plugged in.",
+      "title": "Not plugged in"
+    },
+    "odometer_milestone": {
+      "body": "The car passed %s.",
+      "title": "Odometer milestone"
+    },
+    "phone_paired": {
+      "body": "%s now gets notifications from this server.",
+      "title": "Phone paired"
+    },
+    "scheduled_charge_missed": {
+      "body": "The car is plugged in, but charging has not started %d minutes after the scheduled time.",
+      "title": "Scheduled charging did not start"
+    },
+    "sentry_changed": {
+      "body": "%s",
+      "title": "Sentry Mode"
+    },
+    "server_update_available": {
+      "body": "Tesymate server %s is available.",
+      "title": "Tesymate server update"
+    },
+    "server_updated": {
+      "body": "The server now runs %s (was %s).",
+      "title": "Tesymate server updated"
+    },
+    "supercharger_idle": {
+      "body": "Charging ended %d minutes ago and the car is still plugged in%s. Idle fees may apply.",
+      "title": "Still plugged in after charging"
+    },
+    "teslamate_unhealthy": {
+      "body": "TeslaMate has marked the car unhealthy for %d minutes. Check TeslaMate's logs.",
+      "title": "TeslaMate reports a problem"
+    },
+    "teslamate_update_available": {
+      "body": "TeslaMate %s is available.",
+      "title": "TeslaMate update"
+    },
+    "teslamate_update_required": {
+      "body": "Your TeslaMate is older than %s, which Tesymate needs.",
+      "title": "TeslaMate update required"
+    },
+    "test": {
+      "body": "Notifications from your server work.",
+      "title": "Tesymate test"
+    },
+    "tire_pressure_low": {
+      "body": "Check the tire pressure: %s.",
+      "title": "Low tire pressure"
+    },
+    "unusual_drain": {
+      "body": "Lost %d%% in %s hours while parked (now %d%%).%s",
+      "title": "Unusual battery drain"
+    },
+    "weekly_summary": {
+      "body": "%s",
+      "title": "Your week"
+    },
+    "window_open": {
+      "body": "A window has been open for %d minutes while parked.",
+      "title": "Window open"
+    }
+  }
+}

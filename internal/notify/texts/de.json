@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Ein Telefon",
+    "added": " %.1f kWh geladen.",
+    "at": " bei %s",
+    "chargePort": "die Ladeklappe",
+    "dCharging": "lädt",
+    "dChargingUntil": "lädt, fertig %s (%s)",
+    "dClimateOff": "Klimaanlage aus",
+    "dClimateOn": "Klimaanlage an",
+    "dClosed": "Türen und Fenster zu",
+    "dComplete": "Laden abgeschlossen",
+    "dDrain": "%[1]d %% in %[2]d h beim Parken verloren",
+    "dInside": "innen %s",
+    "dLimit": " (Limit %d %%)",
+    "dLocked": "verriegelt",
+    "dOpen": "⚠ Offen: %s",
+    "dOutside": "außen %s",
+    "dParkedDays": "seit %d Tagen geparkt",
+    "dParkedHours": "seit %d h geparkt",
+    "dPlugged": "angesteckt",
+    "dRange": "~%s",
+    "dScheduled": "angesteckt, startet %s",
+    "dSentry": "Wächter-Modus ist an",
+    "dSentryOff": "Wächter-Modus ist aus",
+    "dTemps": "außen %s · innen %s",
+    "dTempsAt": " (um %s)",
+    "dTires": "⚠ Reifendruck: %s",
+    "dUnlocked": "entriegelt ⚠",
+    "dUnplugged": "nicht angesteckt",
+    "dUpdate": "Software %s ist bereit zur Installation",
+    "doors": "eine Tür",
+    "efficiency": "Wirkungsgrad %s",
+    "fl": "vorne links",
+    "fr": "vorne rechts",
+    "frunk": "der Frunk",
+    "limit": " Limit: %d %%.",
+    "pct": "%d %%",
+    "range": " (%s)",
+    "rl": "hinten links",
+    "rr": "hinten rechts",
+    "sentry": " Wächter-Modus ist an.",
+    "sentryOff": "Wächter-Modus wurde ausgeschaltet.",
+    "sentryOn": "Wächter-Modus wurde eingeschaltet.",
+    "thousands": ".",
+    "trunk": "der Kofferraum",
+    "unknown": "unbekannt",
+    "used": "; Akku −%d %%",
+    "wCharge": "%d Ladevorgang",
+    "wCharges": "%d Ladevorgänge",
+    "wDrive": "%d Fahrt",
+    "wDrives": "%d Fahrten",
+    "wNone": "Diese Woche keine Fahrten oder Ladevorgänge.",
+    "wUsed": "%s kWh verbraucht",
+    "windows": "ein Fenster"
+  },
+  "params": {
+    "battery_low_percent": "Akku unter",
+    "battery_low_range_km": "Oder Reichweite unter",
+    "cabin_hot_celsius": "Ab",
+    "charge_almost_done_minutes": "Restminuten",
+    "charge_port_open_minutes": "Offen seit",
+    "climate_on_minutes": "An seit",
+    "daily_summary_time": "Uhrzeit",
+    "door_open_minutes": "Offen seit",
+    "drain_percent": "Akkuverlust innerhalb eines Tages",
+    "mqtt_lost_minutes": "Getrennt seit",
+    "not_plugged_in_percent": "Akku unter",
+    "not_plugged_in_time": "Erinnern um",
+    "odometer_every_km": "Alle",
+    "scheduled_charge_minutes": "Minuten Verspätung",
+    "supercharger_idle_minutes": "Zeit nach dem Laden",
+    "tire_pressure_min_bar": "Niedrigster Reifendruck",
+    "unlocked_minutes": "Entriegelt seit",
+    "weekly_summary_day": "Tag",
+    "weekly_summary_time": "Uhrzeit",
+    "window_open_minutes": "Fenster offen seit"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Neuer API-Schlüssel",
+      "body": "Ein neuer API-Schlüssel wurde erstellt: %s."
+    },
+    "battery_low": {
+      "title": "Akku niedrig",
+      "body": "Der Akku steht beim Parken bei %d %%%s."
+    },
+    "cabin_hot": {
+      "title": "Innenraum heiß",
+      "body": "Im geparkten Auto hat es %s."
+    },
+    "car_unlocked": {
+      "title": "Auto nicht verriegelt",
+      "body": "Seit %d Minuten entriegelt, niemand im Auto."
+    },
+    "car_update_available": {
+      "title": "Softwareupdate verfügbar",
+      "body": "Tesla-Software %s ist bereit zur Installation."
+    },
+    "car_updated": {
+      "title": "Software aktualisiert",
+      "body": "Tesla-Software von %s auf %s aktualisiert."
+    },
+    "channel_failing": {
+      "title": "Benachrichtigungskanal fehlerhaft",
+      "body": "%s (%s) ist dreimal hintereinander fehlgeschlagen: %s"
+    },
+    "charge_almost_done": {
+      "title": "Laden fast fertig",
+      "body": "Noch etwa %[1]d Minuten bis %[2]s (jetzt %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Laden beendet",
+      "body": "Laden bei %s beendet.%s"
+    },
+    "charge_interrupted": {
+      "title": "Laden unterbrochen",
+      "body": "Das Ladegerät hat bei %s den Strom verloren.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Laden abgeschlossen",
+      "body": "Ladelimit erreicht: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Ladeklappe offen",
+      "body": "Die Ladeklappe ist seit %d Minuten ohne Kabel offen."
+    },
+    "charge_started": {
+      "title": "Laden gestartet",
+      "body": "Laden bei %s gestartet.%s"
+    },
+    "climate_left_on": {
+      "title": "Klimaanlage an",
+      "body": "Die Klimaanlage läuft seit %d Minuten, niemand im Auto."
+    },
+    "daily_summary": {
+      "title": "Täglicher Status",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Daten fließen wieder",
+      "body": "TeslaMate zeichnet wieder Daten auf."
+    },
+    "data_stale": {
+      "title": "Keine Daten von TeslaMate",
+      "body": "TeslaMate hat seit %d Stunden nichts aufgezeichnet."
+    },
+    "db_recovered": {
+      "title": "Datenbank wieder erreichbar",
+      "body": "Der Server erreicht seine Datenbank wieder."
+    },
+    "db_unreachable": {
+      "title": "Datenbank nicht erreichbar",
+      "body": "Der Server erreicht seine Datenbank seit %d Minuten nicht: TeslaMate-Daten und Einstellungen sind nicht verfügbar."
+    },
+    "door_open": {
+      "title": "Offen gelassen",
+      "body": "Beim Parken seit %d Minuten offen: %s."
+    },
+    "drive_summary": {
+      "title": "Fahrt beendet",
+      "body": "%s in %d Minuten%s."
+    },
+    "geofence_entered": {
+      "title": "Angekommen",
+      "body": "Angekommen: %s."
+    },
+    "geofence_left": {
+      "title": "Abgefahren",
+      "body": "Abgefahren: %s."
+    },
+    "live_session": {
+      "title": "Live-Laden und -Fahren (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT-Verbindung verloren",
+      "body": "Seit %d Minuten keine Verbindung zum MQTT-Broker: Live-Daten und Warnungen pausieren."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT wieder verbunden",
+      "body": "Live-Daten und Warnungen funktionieren wieder."
+    },
+    "not_plugged_in": {
+      "title": "Nicht angesteckt",
+      "body": "Der Akku steht bei %d %% und das Auto ist nicht angesteckt."
+    },
+    "odometer_milestone": {
+      "title": "Kilometer-Meilenstein",
+      "body": "Das Auto hat %s überschritten."
+    },
+    "phone_paired": {
+      "title": "Telefon gekoppelt",
+      "body": "%s erhält jetzt Benachrichtigungen von diesem Server."
+    },
+    "scheduled_charge_missed": {
+      "title": "Geplantes Laden nicht gestartet",
+      "body": "Das Auto ist angesteckt, aber das Laden hat %d Minuten nach der geplanten Zeit nicht begonnen."
+    },
+    "sentry_changed": {
+      "title": "Wächter-Modus",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-Server-Update",
+      "body": "Tesymate-Server %s ist verfügbar."
+    },
+    "server_updated": {
+      "title": "Tesymate-Server aktualisiert",
+      "body": "Der Server läuft jetzt mit %s (vorher %s)."
+    },
+    "supercharger_idle": {
+      "title": "Nach dem Laden noch angesteckt",
+      "body": "Das Laden endete vor %d Minuten und das Auto ist noch angesteckt%s. Es können Blockiergebühren anfallen."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate meldet ein Problem",
+      "body": "TeslaMate markiert das Auto seit %d Minuten als fehlerhaft. Prüfe die TeslaMate-Logs."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-Update",
+      "body": "TeslaMate %s ist verfügbar."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate-Update erforderlich",
+      "body": "Dein TeslaMate ist älter als %s, das Tesymate braucht."
+    },
+    "test": {
+      "title": "Tesymate-Test",
+      "body": "Benachrichtigungen von deinem Server funktionieren."
+    },
+    "tire_pressure_low": {
+      "title": "Niedriger Reifendruck",
+      "body": "Prüfe den Reifendruck: %s."
+    },
+    "unusual_drain": {
+      "title": "Ungewöhnlicher Akkuverlust",
+      "body": "%d %% in %s Stunden beim Parken verloren (jetzt %d %%).%s"
+    },
+    "weekly_summary": {
+      "title": "Deine Woche",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Fenster offen",
+      "body": "Ein Fenster ist beim Parken seit %d Minuten offen."
+    }
+  }
+}

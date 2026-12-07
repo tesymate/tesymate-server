@@ -1,0 +1,11 @@
+package: api
+output: api.gen.go
+generate:
+  models: true
+  std-http-server: true
+  embedded-spec: true
+output-options:
+  type-mapping:
+    number:
+      default:
+        type: float64

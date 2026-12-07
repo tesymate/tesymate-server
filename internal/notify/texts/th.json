@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "โทรศัพท์เครื่องหนึ่ง",
+    "added": " เพิ่ม %.1f kWh",
+    "at": " ที่ %s",
+    "chargePort": "ช่องชาร์จ",
+    "dCharging": "กำลังชาร์จ",
+    "dChargingUntil": "กำลังชาร์จ เสร็จ %s (%s)",
+    "dClimateOff": "แอร์ปิดอยู่",
+    "dClimateOn": "แอร์เปิดอยู่",
+    "dClosed": "ประตูและหน้าต่างปิดอยู่",
+    "dComplete": "ชาร์จเสร็จแล้ว",
+    "dDrain": "ลดลง %[1]d%% ใน %[2]d ชม. ขณะจอด",
+    "dInside": "ภายใน %s",
+    "dLimit": " (ขีดจำกัด %d%%)",
+    "dLocked": "ล็อกแล้ว",
+    "dOpen": "⚠ เปิดอยู่: %s",
+    "dOutside": "ภายนอก %s",
+    "dParkedDays": "จอดมา %d วัน",
+    "dParkedHours": "จอดมา %d ชม.",
+    "dPlugged": "เสียบชาร์จอยู่",
+    "dRange": "~%s",
+    "dScheduled": "เสียบชาร์จอยู่ เริ่ม %s",
+    "dSentry": "โหมดเฝ้าระวังเปิดอยู่",
+    "dSentryOff": "โหมดเฝ้าระวังปิดอยู่",
+    "dTemps": "ภายนอก %s · ภายใน %s",
+    "dTempsAt": " (เมื่อ %s)",
+    "dTires": "⚠ ลมยาง: %s",
+    "dUnlocked": "ไม่ได้ล็อก ⚠",
+    "dUnplugged": "ไม่ได้เสียบชาร์จ",
+    "dUpdate": "ซอฟต์แวร์ %s พร้อมติดตั้ง",
+    "doors": "ประตู",
+    "efficiency": "ประสิทธิภาพ %s",
+    "fl": "หน้าซ้าย",
+    "fr": "หน้าขวา",
+    "frunk": "ห้องเก็บของด้านหน้า",
+    "limit": " ขีดจำกัด: %d%%",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "หลังซ้าย",
+    "rr": "หลังขวา",
+    "sentry": " โหมดเฝ้าระวังเปิดอยู่",
+    "sentryOff": "ปิดโหมดเฝ้าระวังแล้ว",
+    "sentryOn": "เปิดโหมดเฝ้าระวังแล้ว",
+    "thousands": ",",
+    "trunk": "ท้ายรถ",
+    "unknown": "ไม่ทราบ",
+    "used": " แบตเตอรี่ลดลง %d%%",
+    "wCharge": "ชาร์จ %d ครั้ง",
+    "wCharges": "ชาร์จ %d ครั้ง",
+    "wDrive": "ขับ %d ครั้ง",
+    "wDrives": "ขับ %d ครั้ง",
+    "wNone": "สัปดาห์นี้ไม่มีการขับหรือชาร์จ",
+    "wUsed": "ใช้ %s kWh",
+    "windows": "หน้าต่าง"
+  },
+  "params": {
+    "battery_low_percent": "แบตเตอรี่ต่ำกว่า",
+    "battery_low_range_km": "หรือระยะทางต่ำกว่า",
+    "cabin_hot_celsius": "ตั้งแต่",
+    "charge_almost_done_minutes": "นาทีที่เหลือ",
+    "charge_port_open_minutes": "เปิดนาน",
+    "climate_on_minutes": "เปิดนาน",
+    "daily_summary_time": "เวลา",
+    "door_open_minutes": "เปิดนาน",
+    "drain_percent": "แบตเตอรี่ลดลงภายในหนึ่งวัน",
+    "mqtt_lost_minutes": "ขาดการเชื่อมต่อนาน",
+    "not_plugged_in_percent": "แบตเตอรี่ต่ำกว่า",
+    "not_plugged_in_time": "เตือนเวลา",
+    "odometer_every_km": "ทุก",
+    "scheduled_charge_minutes": "นาทีที่ล่าช้า",
+    "supercharger_idle_minutes": "เวลาหลังชาร์จเสร็จ",
+    "tire_pressure_min_bar": "ลมยางต่ำสุด",
+    "unlocked_minutes": "ปลดล็อกนาน",
+    "weekly_summary_day": "วัน",
+    "weekly_summary_time": "เวลา",
+    "window_open_minutes": "หน้าต่างเปิดนาน"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "คีย์ API ใหม่",
+      "body": "สร้างคีย์ API ใหม่แล้ว: %s"
+    },
+    "battery_low": {
+      "title": "แบตเตอรี่ต่ำ",
+      "body": "แบตเตอรี่อยู่ที่ %d%%%s ขณะจอด"
+    },
+    "cabin_hot": {
+      "title": "ห้องโดยสารร้อน",
+      "body": "ห้องโดยสารมีอุณหภูมิ %s ขณะจอด"
+    },
+    "car_unlocked": {
+      "title": "รถไม่ได้ล็อก",
+      "body": "ปลดล็อกอยู่ %d นาทีโดยไม่มีใครอยู่ในรถ"
+    },
+    "car_update_available": {
+      "title": "มีอัปเดตซอฟต์แวร์",
+      "body": "ซอฟต์แวร์ Tesla %s พร้อมติดตั้ง"
+    },
+    "car_updated": {
+      "title": "อัปเดตซอฟต์แวร์แล้ว",
+      "body": "ซอฟต์แวร์ Tesla อัปเดตจาก %s เป็น %s"
+    },
+    "channel_failing": {
+      "title": "ช่องทางแจ้งเตือนขัดข้อง",
+      "body": "%s (%s) ล้มเหลวสามครั้งติดกัน: %s"
+    },
+    "charge_almost_done": {
+      "title": "ชาร์จใกล้เสร็จ",
+      "body": "อีกประมาณ %[1]d นาทีถึง %[2]s (ขณะนี้ %[3]s)"
+    },
+    "charge_finished": {
+      "title": "หยุดชาร์จแล้ว",
+      "body": "หยุดชาร์จที่ %s%s"
+    },
+    "charge_interrupted": {
+      "title": "การชาร์จถูกขัดจังหวะ",
+      "body": "เครื่องชาร์จไฟดับที่ %s%s"
+    },
+    "charge_limit_reached": {
+      "title": "ชาร์จเสร็จแล้ว",
+      "body": "ถึงขีดจำกัดการชาร์จ: %s%s"
+    },
+    "charge_port_open": {
+      "title": "ช่องชาร์จเปิดอยู่",
+      "body": "ช่องชาร์จเปิดอยู่ %d นาทีโดยไม่มีสายชาร์จ"
+    },
+    "charge_started": {
+      "title": "เริ่มชาร์จแล้ว",
+      "body": "เริ่มชาร์จที่ %s%s"
+    },
+    "climate_left_on": {
+      "title": "ระบบปรับอากาศยังเปิดอยู่",
+      "body": "ระบบปรับอากาศเปิดอยู่ %d นาทีโดยไม่มีใครอยู่ในรถ"
+    },
+    "daily_summary": {
+      "title": "สถานะประจำวัน",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "ข้อมูลกลับมาแล้ว",
+      "body": "TeslaMate กลับมาบันทึกข้อมูลแล้ว"
+    },
+    "data_stale": {
+      "title": "ไม่มีข้อมูลจาก TeslaMate",
+      "body": "TeslaMate ไม่ได้บันทึกอะไรเลยมา %d ชั่วโมง"
+    },
+    "db_recovered": {
+      "title": "เชื่อมต่อฐานข้อมูลได้อีกครั้ง",
+      "body": "เซิร์ฟเวอร์เชื่อมต่อฐานข้อมูลได้อีกครั้ง"
+    },
+    "db_unreachable": {
+      "title": "เชื่อมต่อฐานข้อมูลไม่ได้",
+      "body": "เซิร์ฟเวอร์เชื่อมต่อฐานข้อมูลไม่ได้มา %d นาที: ใช้ข้อมูล TeslaMate และการตั้งค่าไม่ได้"
+    },
+    "door_open": {
+      "title": "เปิดค้างไว้",
+      "body": "เปิดค้างอยู่ %d นาทีขณะจอด: %s"
+    },
+    "drive_summary": {
+      "title": "ขับเสร็จแล้ว",
+      "body": "%s ใน %d นาที%s"
+    },
+    "geofence_entered": {
+      "title": "ถึงแล้ว",
+      "body": "ถึง %s แล้ว"
+    },
+    "geofence_left": {
+      "title": "ออกเดินทาง",
+      "body": "ออกจาก %s แล้ว"
+    },
+    "live_session": {
+      "title": "การชาร์จและการขับแบบสด (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "การเชื่อมต่อ MQTT ขาด",
+      "body": "เชื่อมต่อ MQTT broker ไม่ได้มา %d นาที: ข้อมูลสดและการแจ้งเตือนหยุดชั่วคราว"
+    },
+    "mqtt_recovered": {
+      "title": "MQTT เชื่อมต่ออีกครั้ง",
+      "body": "ข้อมูลสดและการแจ้งเตือนกลับมาทำงานแล้ว"
+    },
+    "not_plugged_in": {
+      "title": "ไม่ได้เสียบชาร์จ",
+      "body": "แบตเตอรี่อยู่ที่ %d%% และรถไม่ได้เสียบชาร์จ"
+    },
+    "odometer_milestone": {
+      "title": "ระยะทางถึงหลักใหม่",
+      "body": "รถวิ่งเกิน %s แล้ว"
+    },
+    "phone_paired": {
+      "title": "จับคู่โทรศัพท์แล้ว",
+      "body": "%s จะได้รับการแจ้งเตือนจากเซิร์ฟเวอร์นี้"
+    },
+    "scheduled_charge_missed": {
+      "title": "การชาร์จตามกำหนดไม่เริ่ม",
+      "body": "รถเสียบชาร์จอยู่ แต่ยังไม่เริ่มชาร์จหลังเวลาที่กำหนด %d นาที"
+    },
+    "sentry_changed": {
+      "title": "โหมดเฝ้าระวัง",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "อัปเดตเซิร์ฟเวอร์ Tesymate",
+      "body": "เซิร์ฟเวอร์ Tesymate %s พร้อมใช้งาน"
+    },
+    "server_updated": {
+      "title": "อัปเดตเซิร์ฟเวอร์ Tesymate แล้ว",
+      "body": "เซิร์ฟเวอร์ใช้ %s แล้ว (เดิม %s)"
+    },
+    "supercharger_idle": {
+      "title": "ยังเสียบอยู่หลังชาร์จเสร็จ",
+      "body": "ชาร์จเสร็จเมื่อ %d นาทีก่อนและรถยังเสียบอยู่%s อาจมีค่าธรรมเนียมการจอดค้าง"
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate รายงานปัญหา",
+      "body": "TeslaMate ระบุว่ารถผิดปกติมา %d นาที ตรวจสอบบันทึกของ TeslaMate"
+    },
+    "teslamate_update_available": {
+      "title": "อัปเดต TeslaMate",
+      "body": "TeslaMate %s พร้อมใช้งาน"
+    },
+    "teslamate_update_required": {
+      "title": "ต้องอัปเดต TeslaMate",
+      "body": "TeslaMate ของคุณเก่ากว่า %s ที่ Tesymate ต้องการ"
+    },
+    "test": {
+      "title": "ทดสอบ Tesymate",
+      "body": "การแจ้งเตือนจากเซิร์ฟเวอร์ของคุณใช้งานได้"
+    },
+    "tire_pressure_low": {
+      "title": "ลมยางต่ำ",
+      "body": "ตรวจสอบลมยาง: %s"
+    },
+    "unusual_drain": {
+      "title": "แบตเตอรี่ลดลงผิดปกติ",
+      "body": "ลดลง %d%% ใน %s ชั่วโมงขณะจอด (ขณะนี้ %d%%)%s"
+    },
+    "weekly_summary": {
+      "title": "สัปดาห์ของคุณ",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "หน้าต่างเปิดอยู่",
+      "body": "หน้าต่างเปิดอยู่ %d นาทีขณะจอด"
+    }
+  }
+}

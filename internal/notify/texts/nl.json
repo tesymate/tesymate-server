@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Een telefoon",
+    "added": " %.1f kWh geladen.",
+    "at": " bij %s",
+    "chargePort": "de laadklep",
+    "dCharging": "laadt",
+    "dChargingUntil": "laadt, klaar %s (%s)",
+    "dClimateOff": "klimaat uit",
+    "dClimateOn": "klimaat aan",
+    "dClosed": "deuren en ramen dicht",
+    "dComplete": "laden voltooid",
+    "dDrain": "%[1]d%% verloren in %[2]d u geparkeerd",
+    "dInside": "binnen %s",
+    "dLimit": " (limiet %d%%)",
+    "dLocked": "vergrendeld",
+    "dOpen": "⚠ Open: %s",
+    "dOutside": "buiten %s",
+    "dParkedDays": "%d dagen geparkeerd",
+    "dParkedHours": "%d u geparkeerd",
+    "dPlugged": "aangesloten",
+    "dRange": "~%s",
+    "dScheduled": "aangesloten, start %s",
+    "dSentry": "Schildwachtmodus staat aan",
+    "dSentryOff": "Schildwachtmodus staat uit",
+    "dTemps": "buiten %s · binnen %s",
+    "dTempsAt": " (om %s)",
+    "dTires": "⚠ Bandenspanning: %s",
+    "dUnlocked": "ontgrendeld ⚠",
+    "dUnplugged": "niet aangesloten",
+    "dUpdate": "Software %s staat klaar om te installeren",
+    "doors": "een deur",
+    "efficiency": "rendement %s",
+    "fl": "linksvoor",
+    "fr": "rechtsvoor",
+    "frunk": "de frunk",
+    "limit": " Limiet: %d%%.",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "linksachter",
+    "rr": "rechtsachter",
+    "sentry": " Schildwachtmodus staat aan.",
+    "sentryOff": "Schildwachtmodus is uitgezet.",
+    "sentryOn": "Schildwachtmodus is aangezet.",
+    "thousands": ".",
+    "trunk": "de kofferbak",
+    "unknown": "onbekend",
+    "used": "; accu −%d%%",
+    "wCharge": "%d laadbeurt",
+    "wCharges": "%d laadbeurten",
+    "wDrive": "%d rit",
+    "wDrives": "%d ritten",
+    "wNone": "Deze week geen ritten of laadbeurten.",
+    "wUsed": "%s kWh verbruikt",
+    "windows": "een raam"
+  },
+  "params": {
+    "battery_low_percent": "Accu onder",
+    "battery_low_range_km": "Of bereik onder",
+    "cabin_hot_celsius": "Vanaf",
+    "charge_almost_done_minutes": "Resterende minuten",
+    "charge_port_open_minutes": "Open sinds",
+    "climate_on_minutes": "Aan sinds",
+    "daily_summary_time": "Tijd",
+    "door_open_minutes": "Open sinds",
+    "drain_percent": "Accuverlies binnen een dag",
+    "mqtt_lost_minutes": "Verbroken sinds",
+    "not_plugged_in_percent": "Accu onder",
+    "not_plugged_in_time": "Herinneren om",
+    "odometer_every_km": "Elke",
+    "scheduled_charge_minutes": "Minuten te laat",
+    "supercharger_idle_minutes": "Tijd na het laden",
+    "tire_pressure_min_bar": "Laagste bandenspanning",
+    "unlocked_minutes": "Ontgrendeld sinds",
+    "weekly_summary_day": "Dag",
+    "weekly_summary_time": "Tijd",
+    "window_open_minutes": "Raam open sinds"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Nieuwe API-sleutel",
+      "body": "Er is een nieuwe API-sleutel aangemaakt: %s."
+    },
+    "battery_low": {
+      "title": "Accu bijna leeg",
+      "body": "De accu staat geparkeerd op %d%%%s."
+    },
+    "cabin_hot": {
+      "title": "Hete cabine",
+      "body": "Het is %s in de geparkeerde auto."
+    },
+    "car_unlocked": {
+      "title": "Auto niet vergrendeld",
+      "body": "Al %d minuten ontgrendeld zonder iemand in de auto."
+    },
+    "car_update_available": {
+      "title": "Software-update beschikbaar",
+      "body": "Tesla-software %s staat klaar om te installeren."
+    },
+    "car_updated": {
+      "title": "Software bijgewerkt",
+      "body": "Tesla-software bijgewerkt van %s naar %s."
+    },
+    "channel_failing": {
+      "title": "Meldingskanaal faalt",
+      "body": "%s (%s) is drie keer achter elkaar mislukt: %s"
+    },
+    "charge_almost_done": {
+      "title": "Laden bijna klaar",
+      "body": "Nog ongeveer %[1]d minuten tot %[2]s (nu %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Laden gestopt",
+      "body": "Laden gestopt op %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Laden onderbroken",
+      "body": "De lader verloor stroom op %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Laden voltooid",
+      "body": "Laadlimiet bereikt: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Laadklep open",
+      "body": "De laadklep staat al %d minuten open zonder kabel."
+    },
+    "charge_started": {
+      "title": "Laden gestart",
+      "body": "Laden gestart op %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Klimaat staat aan",
+      "body": "De klimaatregeling staat al %d minuten aan zonder iemand in de auto."
+    },
+    "daily_summary": {
+      "title": "Dagelijkse status",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Gegevens komen weer binnen",
+      "body": "TeslaMate legt weer gegevens vast."
+    },
+    "data_stale": {
+      "title": "Geen gegevens van TeslaMate",
+      "body": "TeslaMate heeft al %d uur niets vastgelegd."
+    },
+    "db_recovered": {
+      "title": "Database weer bereikbaar",
+      "body": "De server bereikt zijn database weer."
+    },
+    "db_unreachable": {
+      "title": "Database onbereikbaar",
+      "body": "De server bereikt zijn database al %d minuten niet: TeslaMate-gegevens en instellingen zijn niet beschikbaar."
+    },
+    "door_open": {
+      "title": "Open gelaten",
+      "body": "Al %d minuten open terwijl geparkeerd: %s."
+    },
+    "drive_summary": {
+      "title": "Rit voltooid",
+      "body": "%s in %d minuten%s."
+    },
+    "geofence_entered": {
+      "title": "Aangekomen",
+      "body": "Aangekomen bij %s."
+    },
+    "geofence_left": {
+      "title": "Vertrokken",
+      "body": "Vertrokken van %s."
+    },
+    "live_session": {
+      "title": "Live laden en rijden (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT-verbinding verbroken",
+      "body": "Al %d minuten geen verbinding met de MQTT-broker: live gegevens en meldingen zijn gepauzeerd."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT weer verbonden",
+      "body": "Live gegevens en meldingen werken weer."
+    },
+    "not_plugged_in": {
+      "title": "Niet aangesloten",
+      "body": "De accu staat op %d%% en de auto is niet aangesloten."
+    },
+    "odometer_milestone": {
+      "title": "Kilometermijlpaal",
+      "body": "De auto is de %s gepasseerd."
+    },
+    "phone_paired": {
+      "title": "Telefoon gekoppeld",
+      "body": "%s ontvangt nu meldingen van deze server."
+    },
+    "scheduled_charge_missed": {
+      "title": "Gepland laden niet gestart",
+      "body": "De auto is aangesloten, maar het laden is %d minuten na de geplande tijd nog niet begonnen."
+    },
+    "sentry_changed": {
+      "title": "Schildwachtmodus",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-serverupdate",
+      "body": "Tesymate-server %s is beschikbaar."
+    },
+    "server_updated": {
+      "title": "Tesymate-server bijgewerkt",
+      "body": "De server draait nu %s (was %s)."
+    },
+    "supercharger_idle": {
+      "title": "Nog aangesloten na het laden",
+      "body": "Het laden is %d minuten geleden gestopt en de auto is nog aangesloten%s. Er kunnen stilstandkosten gelden."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate meldt een probleem",
+      "body": "TeslaMate markeert de auto al %d minuten als niet gezond. Bekijk de logboeken van TeslaMate."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-update",
+      "body": "TeslaMate %s is beschikbaar."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate-update vereist",
+      "body": "Je TeslaMate is ouder dan %s, wat Tesymate nodig heeft."
+    },
+    "test": {
+      "title": "Tesymate-test",
+      "body": "Meldingen van je server werken."
+    },
+    "tire_pressure_low": {
+      "title": "Lage bandenspanning",
+      "body": "Controleer de bandenspanning: %s."
+    },
+    "unusual_drain": {
+      "title": "Ongebruikelijk accuverlies",
+      "body": "%d%% verloren in %s uur geparkeerd (nu %d%%).%s"
+    },
+    "weekly_summary": {
+      "title": "Jouw week",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Raam open",
+      "body": "Er staat al %d minuten een raam open terwijl de auto geparkeerd staat."
+    }
+  }
+}

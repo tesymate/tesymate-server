@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Un telefono",
+    "added": " %.1f kWh aggiunti.",
+    "at": " presso %s",
+    "chargePort": "lo sportello di ricarica",
+    "dCharging": "in carica",
+    "dChargingUntil": "in carica, fine %s (%s)",
+    "dClimateOff": "clima spento",
+    "dClimateOn": "clima acceso",
+    "dClosed": "porte e finestrini chiusi",
+    "dComplete": "ricarica completata",
+    "dDrain": "perso il %[1]d%% in %[2]d h da parcheggiata",
+    "dInside": "interno %s",
+    "dLimit": " (limite %d%%)",
+    "dLocked": "chiusa",
+    "dOpen": "⚠ Aperto: %s",
+    "dOutside": "esterno %s",
+    "dParkedDays": "parcheggiata da %d giorni",
+    "dParkedHours": "parcheggiata da %d h",
+    "dPlugged": "collegata",
+    "dRange": "~%s",
+    "dScheduled": "collegata, parte alle %s",
+    "dSentry": "la modalità Sentinella è attiva",
+    "dSentryOff": "la modalità Sentinella è disattivata",
+    "dTemps": "esterno %s · interno %s",
+    "dTempsAt": " (alle %s)",
+    "dTires": "⚠ Pressione pneumatici: %s",
+    "dUnlocked": "sbloccata ⚠",
+    "dUnplugged": "non collegata",
+    "dUpdate": "Il software %s è pronto per l’installazione",
+    "doors": "una portiera",
+    "efficiency": "efficienza %s",
+    "fl": "anteriore sinistro",
+    "fr": "anteriore destro",
+    "frunk": "il bagagliaio anteriore",
+    "limit": " Limite: %d%%.",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "posteriore sinistro",
+    "rr": "posteriore destro",
+    "sentry": " La modalità Sentinella è attiva.",
+    "sentryOff": "La modalità Sentinella è stata disattivata.",
+    "sentryOn": "La modalità Sentinella è stata attivata.",
+    "thousands": ".",
+    "trunk": "il bagagliaio",
+    "unknown": "sconosciuto",
+    "used": "; batteria −%d%%",
+    "wCharge": "%d ricarica",
+    "wCharges": "%d ricariche",
+    "wDrive": "%d viaggio",
+    "wDrives": "%d viaggi",
+    "wNone": "Nessun viaggio o ricarica questa settimana.",
+    "wUsed": "%s kWh consumati",
+    "windows": "un finestrino"
+  },
+  "params": {
+    "battery_low_percent": "Batteria sotto",
+    "battery_low_range_km": "O autonomia sotto",
+    "cabin_hot_celsius": "Da",
+    "charge_almost_done_minutes": "Minuti rimanenti",
+    "charge_port_open_minutes": "Aperto da",
+    "climate_on_minutes": "Acceso da",
+    "daily_summary_time": "Ora",
+    "door_open_minutes": "Aperto da",
+    "drain_percent": "Batteria persa in un giorno",
+    "mqtt_lost_minutes": "Disconnesso da",
+    "not_plugged_in_percent": "Batteria sotto",
+    "not_plugged_in_time": "Ricorda alle",
+    "odometer_every_km": "Ogni",
+    "scheduled_charge_minutes": "Minuti di ritardo",
+    "supercharger_idle_minutes": "Tempo dopo la ricarica",
+    "tire_pressure_min_bar": "Pressione minima pneumatici",
+    "unlocked_minutes": "Sbloccata da",
+    "weekly_summary_day": "Giorno",
+    "weekly_summary_time": "Ora",
+    "window_open_minutes": "Finestrino aperto da"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Nuova chiave API",
+      "body": "È stata creata una nuova chiave API: %s."
+    },
+    "battery_low": {
+      "title": "Batteria scarica",
+      "body": "La batteria è al %d%%%s con l’auto parcheggiata."
+    },
+    "cabin_hot": {
+      "title": "Abitacolo caldo",
+      "body": "Nell’abitacolo ci sono %s con l’auto parcheggiata."
+    },
+    "car_unlocked": {
+      "title": "Auto non chiusa",
+      "body": "Sbloccata da %d minuti senza nessuno a bordo."
+    },
+    "car_update_available": {
+      "title": "Aggiornamento software disponibile",
+      "body": "Il software Tesla %s è pronto per l’installazione."
+    },
+    "car_updated": {
+      "title": "Software aggiornato",
+      "body": "Software Tesla aggiornato da %s a %s."
+    },
+    "channel_failing": {
+      "title": "Canale di notifica non funzionante",
+      "body": "%s (%s) non è riuscito tre volte di seguito: %s"
+    },
+    "charge_almost_done": {
+      "title": "Ricarica quasi completata",
+      "body": "Circa %[1]d minuti al %[2]s (ora %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Ricarica interrotta",
+      "body": "Ricarica interrotta al %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Ricarica interrotta",
+      "body": "Il caricatore ha perso l’alimentazione al %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Ricarica completata",
+      "body": "Limite di carica raggiunto: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Sportello di ricarica aperto",
+      "body": "Lo sportello di ricarica è aperto da %d minuti senza cavo."
+    },
+    "charge_started": {
+      "title": "Ricarica avviata",
+      "body": "Ricarica avviata al %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Clima rimasto acceso",
+      "body": "Il clima è acceso da %d minuti senza nessuno a bordo."
+    },
+    "daily_summary": {
+      "title": "Stato giornaliero",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "I dati arrivano di nuovo",
+      "body": "TeslaMate registra di nuovo i dati."
+    },
+    "data_stale": {
+      "title": "Nessun dato da TeslaMate",
+      "body": "TeslaMate non registra nulla da %d ore."
+    },
+    "db_recovered": {
+      "title": "Database di nuovo raggiungibile",
+      "body": "Il server raggiunge di nuovo il suo database."
+    },
+    "db_unreachable": {
+      "title": "Database non raggiungibile",
+      "body": "Il server non raggiunge il suo database da %d minuti: dati di TeslaMate e impostazioni non disponibili."
+    },
+    "door_open": {
+      "title": "Rimasto aperto",
+      "body": "Aperto da %d minuti con l’auto parcheggiata: %s."
+    },
+    "drive_summary": {
+      "title": "Viaggio terminato",
+      "body": "%s in %d minuti%s."
+    },
+    "geofence_entered": {
+      "title": "Arrivo",
+      "body": "Arrivo a %s."
+    },
+    "geofence_left": {
+      "title": "Partenza",
+      "body": "Partenza da %s."
+    },
+    "live_session": {
+      "title": "Ricarica e guida in diretta (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "Connessione MQTT persa",
+      "body": "Nessuna connessione al broker MQTT da %d minuti: dati in diretta e avvisi in pausa."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT di nuovo connesso",
+      "body": "Dati in diretta e avvisi funzionano di nuovo."
+    },
+    "not_plugged_in": {
+      "title": "Non collegata",
+      "body": "La batteria è al %d%% e l’auto non è collegata."
+    },
+    "odometer_milestone": {
+      "title": "Traguardo chilometrico",
+      "body": "L’auto ha superato i %s."
+    },
+    "phone_paired": {
+      "title": "Telefono abbinato",
+      "body": "%s ora riceve le notifiche da questo server."
+    },
+    "scheduled_charge_missed": {
+      "title": "La ricarica programmata non è partita",
+      "body": "L’auto è collegata, ma la ricarica non è partita %d minuti dopo l’orario programmato."
+    },
+    "sentry_changed": {
+      "title": "Modalità Sentinella",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Aggiornamento del server Tesymate",
+      "body": "Il server Tesymate %s è disponibile."
+    },
+    "server_updated": {
+      "title": "Server Tesymate aggiornato",
+      "body": "Il server ora esegue %s (prima %s)."
+    },
+    "supercharger_idle": {
+      "title": "Ancora collegata dopo la ricarica",
+      "body": "La ricarica è finita %d minuti fa e l’auto è ancora collegata%s. Potrebbero essere applicate tariffe di sosta."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate segnala un problema",
+      "body": "TeslaMate segna l’auto come non in salute da %d minuti. Controlla i log di TeslaMate."
+    },
+    "teslamate_update_available": {
+      "title": "Aggiornamento di TeslaMate",
+      "body": "TeslaMate %s è disponibile."
+    },
+    "teslamate_update_required": {
+      "title": "Aggiornamento di TeslaMate necessario",
+      "body": "Il tuo TeslaMate è precedente alla %s, richiesta da Tesymate."
+    },
+    "test": {
+      "title": "Test di Tesymate",
+      "body": "Le notifiche dal tuo server funzionano."
+    },
+    "tire_pressure_low": {
+      "title": "Pressione pneumatici bassa",
+      "body": "Controlla la pressione degli pneumatici: %s."
+    },
+    "unusual_drain": {
+      "title": "Consumo anomalo della batteria",
+      "body": "Perso il %d%% in %s ore da parcheggiata (ora %d%%).%s"
+    },
+    "weekly_summary": {
+      "title": "La tua settimana",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Finestrino aperto",
+      "body": "Un finestrino è aperto da %d minuti con l’auto parcheggiata."
+    }
+  }
+}

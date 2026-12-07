@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "En telefon",
+    "added": " %.1f kWh tilført.",
+    "at": " ved %s",
+    "chargePort": "ladeklappen",
+    "dCharging": "lader",
+    "dChargingUntil": "lader, færdig %s (%s)",
+    "dClimateOff": "klima slukket",
+    "dClimateOn": "klima tændt",
+    "dClosed": "døre og vinduer lukket",
+    "dComplete": "opladning fuldført",
+    "dDrain": "mistede %[1]d %% på %[2]d t parkeret",
+    "dInside": "inde %s",
+    "dLimit": " (grænse %d %%)",
+    "dLocked": "låst",
+    "dOpen": "⚠ Åben: %s",
+    "dOutside": "ude %s",
+    "dParkedDays": "parkeret i %d dage",
+    "dParkedHours": "parkeret i %d t",
+    "dPlugged": "tilsluttet",
+    "dRange": "~%s",
+    "dScheduled": "tilsluttet, starter %s",
+    "dSentry": "Vagttilstand er slået til",
+    "dSentryOff": "Vagttilstand er slået fra",
+    "dTemps": "ude %s · inde %s",
+    "dTempsAt": " (kl. %s)",
+    "dTires": "⚠ Dæktryk: %s",
+    "dUnlocked": "ulåst ⚠",
+    "dUnplugged": "ikke tilsluttet",
+    "dUpdate": "Software %s er klar til installation",
+    "doors": "en dør",
+    "efficiency": "virkningsgrad %s",
+    "fl": "venstre for",
+    "fr": "højre for",
+    "frunk": "frunken",
+    "limit": " Grænse: %d %%.",
+    "pct": "%d %%",
+    "range": " (%s)",
+    "rl": "venstre bag",
+    "rr": "højre bag",
+    "sentry": " Vagttilstand er slået til.",
+    "sentryOff": "Vagttilstand blev slået fra.",
+    "sentryOn": "Vagttilstand blev slået til.",
+    "thousands": ".",
+    "trunk": "bagagerummet",
+    "unknown": "ukendt",
+    "used": "; batteri −%d %%",
+    "wCharge": "%d opladning",
+    "wCharges": "%d opladninger",
+    "wDrive": "%d tur",
+    "wDrives": "%d ture",
+    "wNone": "Ingen ture eller opladninger i denne uge.",
+    "wUsed": "%s kWh brugt",
+    "windows": "et vindue"
+  },
+  "params": {
+    "battery_low_percent": "Batteri under",
+    "battery_low_range_km": "Eller rækkevidde under",
+    "cabin_hot_celsius": "Fra",
+    "charge_almost_done_minutes": "Minutter tilbage",
+    "charge_port_open_minutes": "Åben i",
+    "climate_on_minutes": "Tændt i",
+    "daily_summary_time": "Tidspunkt",
+    "door_open_minutes": "Åben i",
+    "drain_percent": "Batteritab inden for et døgn",
+    "mqtt_lost_minutes": "Afbrudt i",
+    "not_plugged_in_percent": "Batteri under",
+    "not_plugged_in_time": "Påmind kl.",
+    "odometer_every_km": "Hver",
+    "scheduled_charge_minutes": "Minutter forsinket",
+    "supercharger_idle_minutes": "Tid efter opladning",
+    "tire_pressure_min_bar": "Laveste dæktryk",
+    "unlocked_minutes": "Ulåst i",
+    "weekly_summary_day": "Dag",
+    "weekly_summary_time": "Tidspunkt",
+    "window_open_minutes": "Vindue åbent i"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Ny API-nøgle",
+      "body": "Der er oprettet en ny API-nøgle: %s."
+    },
+    "battery_low": {
+      "title": "Lavt batteri",
+      "body": "Batteriet er på %d %%%s, mens bilen er parkeret."
+    },
+    "cabin_hot": {
+      "title": "Varm kabine",
+      "body": "Der er %s i kabinen, mens bilen er parkeret."
+    },
+    "car_unlocked": {
+      "title": "Bilen er ulåst",
+      "body": "Ulåst i %d minutter uden nogen i bilen."
+    },
+    "car_update_available": {
+      "title": "Softwareopdatering tilgængelig",
+      "body": "Tesla-software %s er klar til installation."
+    },
+    "car_updated": {
+      "title": "Software opdateret",
+      "body": "Tesla-software opdateret fra %s til %s."
+    },
+    "channel_failing": {
+      "title": "Notifikationskanal fejler",
+      "body": "%s (%s) fejlede tre gange i træk: %s"
+    },
+    "charge_almost_done": {
+      "title": "Opladning næsten færdig",
+      "body": "Cirka %[1]d minutter til %[2]s (nu %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Opladning stoppet",
+      "body": "Opladningen stoppede ved %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Opladning afbrudt",
+      "body": "Laderen mistede strømmen ved %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Opladning fuldført",
+      "body": "Ladegrænsen er nået: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Ladeklap åben",
+      "body": "Ladeklappen har været åben i %d minutter uden kabel."
+    },
+    "charge_started": {
+      "title": "Opladning startet",
+      "body": "Opladningen startede ved %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Klimaanlæg tændt",
+      "body": "Klimaanlægget har været tændt i %d minutter uden nogen i bilen."
+    },
+    "daily_summary": {
+      "title": "Daglig status",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Data kommer igen",
+      "body": "TeslaMate registrerer data igen."
+    },
+    "data_stale": {
+      "title": "Ingen data fra TeslaMate",
+      "body": "TeslaMate har ikke registreret noget i %d timer."
+    },
+    "db_recovered": {
+      "title": "Databasen kan nås igen",
+      "body": "Serveren når sin database igen."
+    },
+    "db_unreachable": {
+      "title": "Databasen kan ikke nås",
+      "body": "Serveren har ikke nået sin database i %d minutter: TeslaMate-data og indstillinger er utilgængelige."
+    },
+    "door_open": {
+      "title": "Efterladt åben",
+      "body": "Åben i %d minutter, mens bilen er parkeret: %s."
+    },
+    "drive_summary": {
+      "title": "Tur afsluttet",
+      "body": "%s på %d minutter%s."
+    },
+    "geofence_entered": {
+      "title": "Ankommet",
+      "body": "Ankom til %s."
+    },
+    "geofence_left": {
+      "title": "Kørt",
+      "body": "Forlod %s."
+    },
+    "live_session": {
+      "title": "Live opladning og kørsel (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT-forbindelse mistet",
+      "body": "Ingen forbindelse til MQTT-brokeren i %d minutter: livedata og advarsler er sat på pause."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT forbundet igen",
+      "body": "Livedata og advarsler virker igen."
+    },
+    "not_plugged_in": {
+      "title": "Ikke tilsluttet",
+      "body": "Batteriet er på %d %%, og bilen er ikke tilsluttet."
+    },
+    "odometer_milestone": {
+      "title": "Kilometermilepæl",
+      "body": "Bilen har passeret %s."
+    },
+    "phone_paired": {
+      "title": "Telefon parret",
+      "body": "%s får nu notifikationer fra denne server."
+    },
+    "scheduled_charge_missed": {
+      "title": "Planlagt opladning startede ikke",
+      "body": "Bilen er tilsluttet, men opladningen er ikke startet %d minutter efter det planlagte tidspunkt."
+    },
+    "sentry_changed": {
+      "title": "Vagttilstand",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-serveropdatering",
+      "body": "Tesymate-server %s er tilgængelig."
+    },
+    "server_updated": {
+      "title": "Tesymate-server opdateret",
+      "body": "Serveren kører nu %s (før %s)."
+    },
+    "supercharger_idle": {
+      "title": "Stadig tilsluttet efter opladning",
+      "body": "Opladningen sluttede for %d minutter siden, og bilen er stadig tilsluttet%s. Der kan blive opkrævet gebyr for tomgang."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate melder om et problem",
+      "body": "TeslaMate har markeret bilen som usund i %d minutter. Tjek TeslaMates logfiler."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-opdatering",
+      "body": "TeslaMate %s er tilgængelig."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate skal opdateres",
+      "body": "Din TeslaMate er ældre end %s, som Tesymate kræver."
+    },
+    "test": {
+      "title": "Tesymate-test",
+      "body": "Notifikationer fra din server virker."
+    },
+    "tire_pressure_low": {
+      "title": "Lavt dæktryk",
+      "body": "Tjek dæktrykket: %s."
+    },
+    "unusual_drain": {
+      "title": "Usædvanligt batteritab",
+      "body": "Mistede %d %% på %s timer parkeret (nu %d %%).%s"
+    },
+    "weekly_summary": {
+      "title": "Din uge",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Vindue åbent",
+      "body": "Et vindue har været åbent i %d minutter, mens bilen er parkeret."
+    }
+  }
+}

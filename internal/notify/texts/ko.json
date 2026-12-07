@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "휴대폰",
+    "added": " %.1f kWh 충전.",
+    "at": "(%s)",
+    "chargePort": "충전 포트",
+    "dCharging": "충전 중",
+    "dChargingUntil": "충전 중, %s 완료(%s)",
+    "dClimateOff": "공조 꺼짐",
+    "dClimateOn": "공조 켜짐",
+    "dClosed": "도어와 창문 닫힘",
+    "dComplete": "충전 완료",
+    "dDrain": "주차 중 %[2]d시간 동안 %[1]d%% 감소",
+    "dInside": "실내 %s",
+    "dLimit": " (한도 %d%%)",
+    "dLocked": "잠김",
+    "dOpen": "⚠ 열림: %s",
+    "dOutside": "실외 %s",
+    "dParkedDays": "%d일째 주차 중",
+    "dParkedHours": "%d시간째 주차 중",
+    "dPlugged": "충전기 연결됨",
+    "dRange": "약 %s",
+    "dScheduled": "충전기 연결됨, %s 시작",
+    "dSentry": "감시 모드 켜짐",
+    "dSentryOff": "감시 모드 꺼짐",
+    "dTemps": "실외 %s · 실내 %s",
+    "dTempsAt": " (%s 기준)",
+    "dTires": "⚠ 타이어 공기압: %s",
+    "dUnlocked": "잠금 해제됨 ⚠",
+    "dUnplugged": "충전기 미연결",
+    "dUpdate": "소프트웨어 %s 설치 가능",
+    "doors": "도어",
+    "efficiency": "효율 %s",
+    "fl": "앞 왼쪽",
+    "fr": "앞 오른쪽",
+    "frunk": "프렁크",
+    "limit": " 한도: %d%%.",
+    "pct": "%d%%",
+    "range": "(%s)",
+    "rl": "뒤 왼쪽",
+    "rr": "뒤 오른쪽",
+    "sentry": " 감시 모드가 켜져 있습니다.",
+    "sentryOff": "감시 모드가 꺼졌습니다.",
+    "sentryOn": "감시 모드가 켜졌습니다.",
+    "thousands": ",",
+    "trunk": "트렁크",
+    "unknown": "알 수 없음",
+    "used": ", 배터리 %d%% 감소",
+    "wCharge": "충전 %d회",
+    "wCharges": "충전 %d회",
+    "wDrive": "주행 %d회",
+    "wDrives": "주행 %d회",
+    "wNone": "이번 주에는 주행이나 충전이 없습니다.",
+    "wUsed": "%s kWh 사용",
+    "windows": "창문"
+  },
+  "params": {
+    "battery_low_percent": "배터리 기준",
+    "battery_low_range_km": "또는 주행 가능 거리 기준",
+    "cabin_hot_celsius": "이상 온도",
+    "charge_almost_done_minutes": "남은 시간(분)",
+    "charge_port_open_minutes": "열림 시간",
+    "climate_on_minutes": "켜짐 시간",
+    "daily_summary_time": "시간",
+    "door_open_minutes": "열림 시간",
+    "drain_percent": "하루 배터리 감소",
+    "mqtt_lost_minutes": "연결 끊김 시간",
+    "not_plugged_in_percent": "배터리 기준",
+    "not_plugged_in_time": "알림 시간",
+    "odometer_every_km": "간격",
+    "scheduled_charge_minutes": "지연 시간(분)",
+    "supercharger_idle_minutes": "충전 후 시간",
+    "tire_pressure_min_bar": "최저 타이어 공기압",
+    "unlocked_minutes": "잠금 해제 시간",
+    "weekly_summary_day": "요일",
+    "weekly_summary_time": "시간",
+    "window_open_minutes": "창문 열림 시간"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "새 API 키",
+      "body": "새 API 키가 생성되었습니다: %s."
+    },
+    "battery_low": {
+      "title": "배터리 부족",
+      "body": "주차 중 배터리가 %d%%%s입니다."
+    },
+    "cabin_hot": {
+      "title": "실내 고온",
+      "body": "주차 중 실내 온도가 %s입니다."
+    },
+    "car_unlocked": {
+      "title": "차량 잠금 해제됨",
+      "body": "아무도 없는 상태로 %d분째 잠금 해제되어 있습니다."
+    },
+    "car_update_available": {
+      "title": "소프트웨어 업데이트 가능",
+      "body": "Tesla 소프트웨어 %s을(를) 설치할 수 있습니다."
+    },
+    "car_updated": {
+      "title": "소프트웨어 업데이트됨",
+      "body": "Tesla 소프트웨어가 %s에서 %s(으)로 업데이트되었습니다."
+    },
+    "channel_failing": {
+      "title": "알림 채널 오류",
+      "body": "%s(%s)이(가) 세 번 연속 실패했습니다: %s"
+    },
+    "charge_almost_done": {
+      "title": "충전 거의 완료",
+      "body": "%[2]s까지 약 %[1]d분 남았습니다(현재 %[3]s)."
+    },
+    "charge_finished": {
+      "title": "충전 중지됨",
+      "body": "%s에서 충전이 중지되었습니다.%s"
+    },
+    "charge_interrupted": {
+      "title": "충전 중단됨",
+      "body": "%s에서 충전기 전원이 끊겼습니다.%s"
+    },
+    "charge_limit_reached": {
+      "title": "충전 완료",
+      "body": "충전 한도에 도달했습니다: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "충전 포트 열림",
+      "body": "케이블 없이 충전 포트가 %d분째 열려 있습니다."
+    },
+    "charge_started": {
+      "title": "충전 시작됨",
+      "body": "%s에서 충전을 시작했습니다.%s"
+    },
+    "climate_left_on": {
+      "title": "공조 켜져 있음",
+      "body": "차 안에 아무도 없는데 공조가 %d분째 켜져 있습니다."
+    },
+    "daily_summary": {
+      "title": "일일 상태",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "데이터 수신 재개",
+      "body": "TeslaMate가 다시 데이터를 기록하고 있습니다."
+    },
+    "data_stale": {
+      "title": "TeslaMate 데이터 없음",
+      "body": "TeslaMate가 %d시간 동안 아무것도 기록하지 않았습니다."
+    },
+    "db_recovered": {
+      "title": "데이터베이스 다시 연결됨",
+      "body": "서버가 다시 데이터베이스에 연결됩니다."
+    },
+    "db_unreachable": {
+      "title": "데이터베이스 연결 불가",
+      "body": "서버가 %d분째 데이터베이스에 연결하지 못하고 있습니다: TeslaMate 데이터와 설정을 사용할 수 없습니다."
+    },
+    "door_open": {
+      "title": "열려 있음",
+      "body": "주차 중 %d분째 열려 있습니다: %s."
+    },
+    "drive_summary": {
+      "title": "주행 완료",
+      "body": "%[2]d분 동안 %[1]s%[3]s."
+    },
+    "geofence_entered": {
+      "title": "도착",
+      "body": "%s에 도착했습니다."
+    },
+    "geofence_left": {
+      "title": "출발",
+      "body": "%s에서 출발했습니다."
+    },
+    "live_session": {
+      "title": "실시간 충전 및 주행(Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT 연결 끊김",
+      "body": "%d분째 MQTT 브로커에 연결되지 않습니다: 실시간 데이터와 알림이 일시 중지되었습니다."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT 다시 연결됨",
+      "body": "실시간 데이터와 알림이 다시 작동합니다."
+    },
+    "not_plugged_in": {
+      "title": "충전기 미연결",
+      "body": "배터리가 %d%%이고 충전기가 연결되어 있지 않습니다."
+    },
+    "odometer_milestone": {
+      "title": "주행 거리 이정표",
+      "body": "주행 거리가 %s를 넘었습니다."
+    },
+    "phone_paired": {
+      "title": "휴대폰 페어링됨",
+      "body": "%s이(가) 이제 이 서버의 알림을 받습니다."
+    },
+    "scheduled_charge_missed": {
+      "title": "예약 충전이 시작되지 않음",
+      "body": "충전기는 연결되어 있지만 예약 시간 %d분 후에도 충전이 시작되지 않았습니다."
+    },
+    "sentry_changed": {
+      "title": "감시 모드",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate 서버 업데이트",
+      "body": "Tesymate 서버 %s이(가) 출시되었습니다."
+    },
+    "server_updated": {
+      "title": "Tesymate 서버 업데이트됨",
+      "body": "서버가 이제 %s을(를) 실행합니다(이전 %s)."
+    },
+    "supercharger_idle": {
+      "title": "충전 후에도 연결됨",
+      "body": "충전이 %d분 전에 끝났는데 차량이 아직 연결되어 있습니다%s. 유휴 요금이 부과될 수 있습니다."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate 문제 보고",
+      "body": "TeslaMate가 %d분째 차량을 비정상으로 표시하고 있습니다. TeslaMate 로그를 확인하세요."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate 업데이트",
+      "body": "TeslaMate %s이(가) 출시되었습니다."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate 업데이트 필요",
+      "body": "TeslaMate가 Tesymate에 필요한 %s보다 오래되었습니다."
+    },
+    "test": {
+      "title": "Tesymate 테스트",
+      "body": "서버 알림이 정상적으로 작동합니다."
+    },
+    "tire_pressure_low": {
+      "title": "타이어 공기압 낮음",
+      "body": "타이어 공기압을 확인하세요: %s."
+    },
+    "unusual_drain": {
+      "title": "비정상적인 배터리 소모",
+      "body": "주차 중 %[2]s시간 동안 %[1]d%% 감소했습니다(현재 %[3]d%%).%[4]s"
+    },
+    "weekly_summary": {
+      "title": "이번 주",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "창문 열림",
+      "body": "주차 중 창문이 %d분째 열려 있습니다."
+    }
+  }
+}

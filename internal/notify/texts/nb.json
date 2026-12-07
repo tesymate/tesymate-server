@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "En telefon",
+    "added": " %.1f kWh tilført.",
+    "at": " ved %s",
+    "chargePort": "ladeluken",
+    "dCharging": "lader",
+    "dChargingUntil": "lader, ferdig %s (%s)",
+    "dClimateOff": "klima av",
+    "dClimateOn": "klima på",
+    "dClosed": "dører og vinduer lukket",
+    "dComplete": "lading fullført",
+    "dDrain": "mistet %[1]d %% på %[2]d t parkert",
+    "dInside": "inne %s",
+    "dLimit": " (grense %d %%)",
+    "dLocked": "låst",
+    "dOpen": "⚠ Åpen: %s",
+    "dOutside": "ute %s",
+    "dParkedDays": "parkert i %d dager",
+    "dParkedHours": "parkert i %d t",
+    "dPlugged": "tilkoblet",
+    "dRange": "~%s",
+    "dScheduled": "tilkoblet, starter %s",
+    "dSentry": "Vaktmodus er på",
+    "dSentryOff": "Vaktmodus er av",
+    "dTemps": "ute %s · inne %s",
+    "dTempsAt": " (kl. %s)",
+    "dTires": "⚠ Dekktrykk: %s",
+    "dUnlocked": "ulåst ⚠",
+    "dUnplugged": "ikke tilkoblet",
+    "dUpdate": "Programvare %s er klar til å installeres",
+    "doors": "en dør",
+    "efficiency": "virkningsgrad %s",
+    "fl": "venstre foran",
+    "fr": "høyre foran",
+    "frunk": "frunken",
+    "limit": " Grense: %d %%.",
+    "pct": "%d %%",
+    "range": " (%s)",
+    "rl": "venstre bak",
+    "rr": "høyre bak",
+    "sentry": " Vaktmodus er på.",
+    "sentryOff": "Vaktmodus ble slått av.",
+    "sentryOn": "Vaktmodus ble slått på.",
+    "thousands": " ",
+    "trunk": "bagasjerommet",
+    "unknown": "ukjent",
+    "used": "; batteri −%d %%",
+    "wCharge": "%d lading",
+    "wCharges": "%d ladinger",
+    "wDrive": "%d tur",
+    "wDrives": "%d turer",
+    "wNone": "Ingen turer eller ladinger denne uken.",
+    "wUsed": "%s kWh brukt",
+    "windows": "et vindu"
+  },
+  "params": {
+    "battery_low_percent": "Batteri under",
+    "battery_low_range_km": "Eller rekkevidde under",
+    "cabin_hot_celsius": "Fra",
+    "charge_almost_done_minutes": "Minutter igjen",
+    "charge_port_open_minutes": "Åpen i",
+    "climate_on_minutes": "På i",
+    "daily_summary_time": "Klokkeslett",
+    "door_open_minutes": "Åpen i",
+    "drain_percent": "Batteritap i løpet av et døgn",
+    "mqtt_lost_minutes": "Frakoblet i",
+    "not_plugged_in_percent": "Batteri under",
+    "not_plugged_in_time": "Påminn kl.",
+    "odometer_every_km": "Hver",
+    "scheduled_charge_minutes": "Minutter forsinket",
+    "supercharger_idle_minutes": "Tid etter lading",
+    "tire_pressure_min_bar": "Laveste dekktrykk",
+    "unlocked_minutes": "Ulåst i",
+    "weekly_summary_day": "Dag",
+    "weekly_summary_time": "Klokkeslett",
+    "window_open_minutes": "Vindu åpent i"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Ny API-nøkkel",
+      "body": "En ny API-nøkkel ble opprettet: %s."
+    },
+    "battery_low": {
+      "title": "Lavt batteri",
+      "body": "Batteriet er på %d %%%s mens bilen står parkert."
+    },
+    "cabin_hot": {
+      "title": "Varm kupé",
+      "body": "Det er %s i kupeen mens bilen står parkert."
+    },
+    "car_unlocked": {
+      "title": "Bilen er ulåst",
+      "body": "Ulåst i %d minutter uten noen i bilen."
+    },
+    "car_update_available": {
+      "title": "Programvareoppdatering tilgjengelig",
+      "body": "Tesla-programvare %s er klar til å installeres."
+    },
+    "car_updated": {
+      "title": "Programvaren er oppdatert",
+      "body": "Tesla-programvaren ble oppdatert fra %s til %s."
+    },
+    "channel_failing": {
+      "title": "Varslingskanal svikter",
+      "body": "%s (%s) feilet tre ganger på rad: %s"
+    },
+    "charge_almost_done": {
+      "title": "Ladingen er nesten ferdig",
+      "body": "Omtrent %[1]d minutter igjen til %[2]s (nå %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Ladingen stoppet",
+      "body": "Ladingen stoppet på %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Ladingen avbrutt",
+      "body": "Laderen mistet strømmen på %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Ladingen er fullført",
+      "body": "Ladegrensen er nådd: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Ladeluken er åpen",
+      "body": "Ladeluken har vært åpen i %d minutter uten kabel."
+    },
+    "charge_started": {
+      "title": "Ladingen startet",
+      "body": "Ladingen startet på %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Klimaanlegget står på",
+      "body": "Klimaanlegget har stått på i %d minutter uten noen i bilen."
+    },
+    "daily_summary": {
+      "title": "Daglig status",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Data kommer igjen",
+      "body": "TeslaMate registrerer data igjen."
+    },
+    "data_stale": {
+      "title": "Ingen data fra TeslaMate",
+      "body": "TeslaMate har ikke registrert noe på %d timer."
+    },
+    "db_recovered": {
+      "title": "Databasen kan nås igjen",
+      "body": "Serveren når databasen sin igjen."
+    },
+    "db_unreachable": {
+      "title": "Databasen kan ikke nås",
+      "body": "Serveren har ikke nådd databasen sin på %d minutter: TeslaMate-data og innstillinger er utilgjengelige."
+    },
+    "door_open": {
+      "title": "Stått åpen",
+      "body": "Åpen i %d minutter mens bilen står parkert: %s."
+    },
+    "drive_summary": {
+      "title": "Turen er ferdig",
+      "body": "%s på %d minutter%s."
+    },
+    "geofence_entered": {
+      "title": "Ankommet",
+      "body": "Ankom %s."
+    },
+    "geofence_left": {
+      "title": "Dratt",
+      "body": "Forlot %s."
+    },
+    "live_session": {
+      "title": "Direkte lading og kjøring (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT-tilkoblingen brutt",
+      "body": "Ingen tilkobling til MQTT-megleren på %d minutter: direktedata og varsler er satt på pause."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT tilkoblet igjen",
+      "body": "Direktedata og varsler fungerer igjen."
+    },
+    "not_plugged_in": {
+      "title": "Ikke koblet til",
+      "body": "Batteriet er på %d %% og bilen er ikke koblet til."
+    },
+    "odometer_milestone": {
+      "title": "Kilometermilepæl",
+      "body": "Bilen har passert %s."
+    },
+    "phone_paired": {
+      "title": "Telefon sammenkoblet",
+      "body": "%s får nå varsler fra denne serveren."
+    },
+    "scheduled_charge_missed": {
+      "title": "Planlagt lading startet ikke",
+      "body": "Bilen er koblet til, men ladingen har ikke startet %d minutter etter planlagt tid."
+    },
+    "sentry_changed": {
+      "title": "Vaktmodus",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-serveroppdatering",
+      "body": "Tesymate-server %s er tilgjengelig."
+    },
+    "server_updated": {
+      "title": "Tesymate-serveren er oppdatert",
+      "body": "Serveren kjører nå %s (før %s)."
+    },
+    "supercharger_idle": {
+      "title": "Fortsatt tilkoblet etter lading",
+      "body": "Ladingen ble ferdig for %d minutter siden, og bilen er fortsatt tilkoblet%s. Det kan påløpe tomgangsavgift."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate melder om et problem",
+      "body": "TeslaMate har markert bilen som usunn i %d minutter. Sjekk TeslaMate-loggene."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-oppdatering",
+      "body": "TeslaMate %s er tilgjengelig."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate må oppdateres",
+      "body": "TeslaMate-versjonen din er eldre enn %s, som Tesymate trenger."
+    },
+    "test": {
+      "title": "Tesymate-test",
+      "body": "Varsler fra serveren din fungerer."
+    },
+    "tire_pressure_low": {
+      "title": "Lavt dekktrykk",
+      "body": "Sjekk dekktrykket: %s."
+    },
+    "unusual_drain": {
+      "title": "Uvanlig batteritap",
+      "body": "Mistet %d %% på %s timer parkert (nå %d %%).%s"
+    },
+    "weekly_summary": {
+      "title": "Uken din",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Vindu åpent",
+      "body": "Et vindu har vært åpent i %d minutter mens bilen står parkert."
+    }
+  }
+}

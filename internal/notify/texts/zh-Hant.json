@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "一支手機",
+    "added": " 補充 %.1f kWh。",
+    "at": "（%s）",
+    "chargePort": "充電埠",
+    "dCharging": "充電中",
+    "dChargingUntil": "充電中，%s 充飽（%s）",
+    "dClimateOff": "空調已關閉",
+    "dClimateOn": "空調已開啟",
+    "dClosed": "車門車窗已關閉",
+    "dComplete": "充電完成",
+    "dDrain": "停車 %[2]d 小時掉電 %[1]d%%",
+    "dInside": "車內 %s",
+    "dLimit": "（上限 %d%%）",
+    "dLocked": "已上鎖",
+    "dOpen": "⚠ 未關閉：%s",
+    "dOutside": "車外 %s",
+    "dParkedDays": "已停放 %d 天",
+    "dParkedHours": "已停放 %d 小時",
+    "dPlugged": "已插上充電線",
+    "dRange": "約 %s",
+    "dScheduled": "已插上充電線，%s 開始",
+    "dSentry": "哨兵模式已開啟",
+    "dSentryOff": "哨兵模式已關閉",
+    "dTemps": "車外 %s · 車內 %s",
+    "dTempsAt": "（%s 測量）",
+    "dTires": "⚠ 胎壓：%s",
+    "dUnlocked": "未上鎖 ⚠",
+    "dUnplugged": "未插充電線",
+    "dUpdate": "軟體 %s 可安裝",
+    "doors": "車門",
+    "efficiency": "效率 %s",
+    "fl": "左前",
+    "fr": "右前",
+    "frunk": "前車廂",
+    "limit": " 上限：%d%%。",
+    "pct": "%d%%",
+    "range": "（%s）",
+    "rl": "左後",
+    "rr": "右後",
+    "sentry": " 哨兵模式已開啟。",
+    "sentryOff": "哨兵模式已關閉。",
+    "sentryOn": "哨兵模式已開啟。",
+    "thousands": ",",
+    "trunk": "後車廂",
+    "unknown": "未知",
+    "used": "，電量下降 %d%%",
+    "wCharge": "%d 次充電",
+    "wCharges": "%d 次充電",
+    "wDrive": "%d 趟行程",
+    "wDrives": "%d 趟行程",
+    "wNone": "本週沒有行程或充電。",
+    "wUsed": "消耗 %s kWh",
+    "windows": "車窗"
+  },
+  "params": {
+    "battery_low_percent": "電量低於",
+    "battery_low_range_km": "或續航低於",
+    "cabin_hot_celsius": "達到或高於",
+    "charge_almost_done_minutes": "剩餘分鐘",
+    "charge_port_open_minutes": "開啟時間",
+    "climate_on_minutes": "開啟時間",
+    "daily_summary_time": "時間",
+    "door_open_minutes": "開啟時間",
+    "drain_percent": "一天內掉電",
+    "mqtt_lost_minutes": "斷線時間",
+    "not_plugged_in_percent": "電量低於",
+    "not_plugged_in_time": "提醒時間",
+    "odometer_every_km": "每",
+    "scheduled_charge_minutes": "延遲分鐘",
+    "supercharger_idle_minutes": "充電結束後時間",
+    "tire_pressure_min_bar": "最低胎壓",
+    "unlocked_minutes": "解鎖時間",
+    "weekly_summary_day": "星期",
+    "weekly_summary_time": "時間",
+    "window_open_minutes": "車窗開啟時間"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "新的 API 金鑰",
+      "body": "已建立新的 API 金鑰：%s。"
+    },
+    "battery_low": {
+      "title": "電量低",
+      "body": "停車時電量為 %d%%%s。"
+    },
+    "cabin_hot": {
+      "title": "車內過熱",
+      "body": "停車時車內溫度為 %s。"
+    },
+    "car_unlocked": {
+      "title": "車輛未上鎖",
+      "body": "已解鎖 %d 分鐘，車內無人。"
+    },
+    "car_update_available": {
+      "title": "有可用的軟體更新",
+      "body": "Tesla 軟體 %s 已可安裝。"
+    },
+    "car_updated": {
+      "title": "軟體已更新",
+      "body": "Tesla 軟體已從 %s 更新至 %s。"
+    },
+    "channel_failing": {
+      "title": "通知管道發生錯誤",
+      "body": "%s（%s）連續三次失敗：%s"
+    },
+    "charge_almost_done": {
+      "title": "即將充飽",
+      "body": "距離 %[2]s 約還需 %[1]d 分鐘（目前 %[3]s）。"
+    },
+    "charge_finished": {
+      "title": "充電已停止",
+      "body": "充電於 %s 時停止。%s"
+    },
+    "charge_interrupted": {
+      "title": "充電中斷",
+      "body": "充電器於 %s 時斷電。%s"
+    },
+    "charge_limit_reached": {
+      "title": "充電完成",
+      "body": "已達充電上限：%s。%s"
+    },
+    "charge_port_open": {
+      "title": "充電埠未關",
+      "body": "充電埠已開啟 %d 分鐘，未插充電線。"
+    },
+    "charge_started": {
+      "title": "開始充電",
+      "body": "從 %s 開始充電。%s"
+    },
+    "climate_left_on": {
+      "title": "空調未關",
+      "body": "車內無人，空調已開啟 %d 分鐘。"
+    },
+    "daily_summary": {
+      "title": "每日狀態",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "資料已恢復",
+      "body": "TeslaMate 已重新開始記錄資料。"
+    },
+    "data_stale": {
+      "title": "TeslaMate 沒有資料",
+      "body": "TeslaMate 已有 %d 小時未記錄任何資料。"
+    },
+    "db_recovered": {
+      "title": "資料庫已恢復",
+      "body": "伺服器已重新連上資料庫。"
+    },
+    "db_unreachable": {
+      "title": "無法連線資料庫",
+      "body": "伺服器已有 %d 分鐘無法連線資料庫：TeslaMate 資料與設定無法使用。"
+    },
+    "door_open": {
+      "title": "未關閉",
+      "body": "停車時已開啟 %d 分鐘：%s。"
+    },
+    "drive_summary": {
+      "title": "行程結束",
+      "body": "%[2]d 分鐘行駛 %[1]s%[3]s。"
+    },
+    "geofence_entered": {
+      "title": "已抵達",
+      "body": "已抵達 %s。"
+    },
+    "geofence_left": {
+      "title": "已出發",
+      "body": "已離開 %s。"
+    },
+    "live_session": {
+      "title": "即時充電與駕駛（Android）",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT 連線中斷",
+      "body": "已有 %d 分鐘未連線 MQTT 代理：即時資料與提醒已暫停。"
+    },
+    "mqtt_recovered": {
+      "title": "MQTT 已重新連線",
+      "body": "即時資料與提醒已恢復。"
+    },
+    "not_plugged_in": {
+      "title": "未插充電線",
+      "body": "電量為 %d%%，車輛未插充電線。"
+    },
+    "odometer_milestone": {
+      "title": "里程里程碑",
+      "body": "車輛已超過 %s。"
+    },
+    "phone_paired": {
+      "title": "手機已配對",
+      "body": "%s 現在會收到此伺服器的通知。"
+    },
+    "scheduled_charge_missed": {
+      "title": "排程充電未開始",
+      "body": "車輛已插上充電線，但排程時間過後 %d 分鐘仍未開始充電。"
+    },
+    "sentry_changed": {
+      "title": "哨兵模式",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate 伺服器更新",
+      "body": "Tesymate 伺服器 %s 已推出。"
+    },
+    "server_updated": {
+      "title": "Tesymate 伺服器已更新",
+      "body": "伺服器現在執行 %s（先前為 %s）。"
+    },
+    "supercharger_idle": {
+      "title": "充電結束仍未拔線",
+      "body": "充電已於 %d 分鐘前結束，車輛仍插著充電線%s。可能會產生閒置費。"
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate 回報問題",
+      "body": "TeslaMate 已將車輛標示為異常 %d 分鐘。請查看 TeslaMate 記錄。"
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate 更新",
+      "body": "TeslaMate %s 已推出。"
+    },
+    "teslamate_update_required": {
+      "title": "需要更新 TeslaMate",
+      "body": "你的 TeslaMate 舊於 Tesymate 所需的 %s。"
+    },
+    "test": {
+      "title": "Tesymate 測試",
+      "body": "來自你伺服器的通知運作正常。"
+    },
+    "tire_pressure_low": {
+      "title": "胎壓過低",
+      "body": "請檢查胎壓：%s。"
+    },
+    "unusual_drain": {
+      "title": "電量異常下降",
+      "body": "停車 %[2]s 小時掉電 %[1]d%%（目前 %[3]d%%）。%[4]s"
+    },
+    "weekly_summary": {
+      "title": "本週概覽",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "車窗未關",
+      "body": "停車時有車窗已開啟 %d 分鐘。"
+    }
+  }
+}

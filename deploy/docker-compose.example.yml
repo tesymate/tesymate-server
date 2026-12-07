@@ -1,0 +1,42 @@
+# Add the "tesymate" service to your existing TeslaMate docker-compose.yml.
+# It reuses TeslaMate's own variables, so a shared .env file works as-is.
+#
+# After `docker compose up -d`, create a key for your phone:
+#   docker compose exec tesymate tesymate-server keys create --name "My iPhone"
+#
+# Expose the API only over HTTPS: built-in (TLS_DOMAIN below), your own reverse proxy,
+# Tailscale or Cloudflare Tunnel. See docs/remote-access.md.
+# Never expose mosquitto or postgres to the internet.
+
+services:
+  tesymate:
+    image: tesymate/tesymate:latest   # or ghcr.io/tesymate/tesymate-server:latest
+    restart: unless-stopped
+    depends_on:
+      - database
+      - mosquitto
+    environment:
+      - DATABASE_USER=${TM_DB_USER:-teslamate}
+      - DATABASE_PASS=${TM_DB_PASS}
+      - DATABASE_NAME=${TM_DB_NAME:-teslamate}
+      - DATABASE_HOST=database
+      - MQTT_HOST=mosquitto
+      # - PUBLIC_URL=https://teslamate.example.com:8080   # enables pairing QR codes
+      # - MQTT_USERNAME=
+      # - MQTT_PASSWORD=
+      # - MQTT_NAMESPACE=        # if TeslaMate uses one
+      # - CORS_ORIGINS=none    # any browser origin is allowed by default; restrict or disable here
+      # - TRUSTED_PROXIES=127.0.0.1,172.16.0.0/12   # behind a reverse proxy: its address(es), see docs/remote-access.md
+      #
+      # Built-in HTTPS (no reverse proxy): uncomment, use the "443:8443" port and the volume.
+      # - TLS_DOMAIN=tm-api.example.com
+      # - TLS_EMAIL=you@example.com
+    ports:
+      - "8080:8080"            # behind a proxy on this host: "127.0.0.1:8080:8080"
+      # - "443:8443"           # built-in HTTPS
+    # volumes:
+    #   - tesymate-data:/data   # certificate cache for TLS_DOMAIN
+    # healthcheck is built into the image
+
+# volumes:
+#   tesymate-data:

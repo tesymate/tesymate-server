@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Bir telefon",
+    "added": " %.1f kWh eklendi.",
+    "at": " (%s)",
+    "chargePort": "şarj kapağı",
+    "dCharging": "şarj oluyor",
+    "dChargingUntil": "şarj oluyor, bitiş %s (%s)",
+    "dClimateOff": "klima kapalı",
+    "dClimateOn": "klima açık",
+    "dClosed": "kapı ve pencereler kapalı",
+    "dComplete": "şarj tamamlandı",
+    "dDrain": "park halinde %[2]d saatte %%%[1]d kayıp",
+    "dInside": "iç %s",
+    "dLimit": " (sınır %%%d)",
+    "dLocked": "kilitli",
+    "dOpen": "⚠ Açık: %s",
+    "dOutside": "dış %s",
+    "dParkedDays": "%d gündür park halinde",
+    "dParkedHours": "%d saattir park halinde",
+    "dPlugged": "şarja takılı",
+    "dRange": "~%s",
+    "dScheduled": "şarja takılı, başlangıç %s",
+    "dSentry": "Nöbetçi Modu açık",
+    "dSentryOff": "Nöbetçi Modu kapalı",
+    "dTemps": "dış %s · iç %s",
+    "dTempsAt": " (%s ölçümü)",
+    "dTires": "⚠ Lastik basıncı: %s",
+    "dUnlocked": "kilitsiz ⚠",
+    "dUnplugged": "şarja takılı değil",
+    "dUpdate": "Yazılım %s kurulmaya hazır",
+    "doors": "kapı",
+    "efficiency": "verim %s",
+    "fl": "sol ön",
+    "fr": "sağ ön",
+    "frunk": "ön bagaj",
+    "limit": " Sınır: %%%d.",
+    "pct": "%%%d",
+    "range": " (%s)",
+    "rl": "sol arka",
+    "rr": "sağ arka",
+    "sentry": " Nöbetçi Modu açık.",
+    "sentryOff": "Nöbetçi Modu kapatıldı.",
+    "sentryOn": "Nöbetçi Modu açıldı.",
+    "thousands": ".",
+    "trunk": "bagaj",
+    "unknown": "bilinmiyor",
+    "used": ", batarya %%%d azaldı",
+    "wCharge": "%d şarj",
+    "wCharges": "%d şarj",
+    "wDrive": "%d sürüş",
+    "wDrives": "%d sürüş",
+    "wNone": "Bu hafta sürüş ya da şarj yok.",
+    "wUsed": "%s kWh harcandı",
+    "windows": "cam"
+  },
+  "params": {
+    "battery_low_percent": "Batarya şunun altında",
+    "battery_low_range_km": "Ya da menzil şunun altında",
+    "cabin_hot_celsius": "Şu sıcaklık ve üstü",
+    "charge_almost_done_minutes": "Kalan süre",
+    "charge_port_open_minutes": "Açık kalma süresi",
+    "climate_on_minutes": "Açık kalma süresi",
+    "daily_summary_time": "Saat",
+    "door_open_minutes": "Açık kalma süresi",
+    "drain_percent": "Bir günde batarya kaybı",
+    "mqtt_lost_minutes": "Kopukluk süresi",
+    "not_plugged_in_percent": "Batarya şunun altında",
+    "not_plugged_in_time": "Hatırlatma saati",
+    "odometer_every_km": "Her",
+    "scheduled_charge_minutes": "Gecikme",
+    "supercharger_idle_minutes": "Şarj bittikten sonra",
+    "tire_pressure_min_bar": "En düşük lastik basıncı",
+    "unlocked_minutes": "Kilitsiz kalma süresi",
+    "weekly_summary_day": "Gün",
+    "weekly_summary_time": "Saat",
+    "window_open_minutes": "Camın açık kalma süresi"
+  },
+  "types": {
+    "api_key_created": {
+      "body": "Yeni bir API anahtarı oluşturuldu: %s.",
+      "title": "Yeni API anahtarı"
+    },
+    "battery_low": {
+      "body": "Park halindeyken batarya %%%d%s.",
+      "title": "Batarya düşük"
+    },
+    "cabin_hot": {
+      "body": "Park halindeki aracın içi %s.",
+      "title": "Kabin çok sıcak"
+    },
+    "car_unlocked": {
+      "body": "%d dakikadır kilitsiz ve içinde kimse yok.",
+      "title": "Araç kilitsiz kaldı"
+    },
+    "car_update_available": {
+      "body": "Tesla yazılımı %s kurulmaya hazır.",
+      "title": "Yazılım güncellemesi var"
+    },
+    "car_updated": {
+      "body": "Tesla yazılımı %s sürümünden %s sürümüne güncellendi.",
+      "title": "Yazılım güncellendi"
+    },
+    "channel_failing": {
+      "body": "%s (%s) art arda üç kez başarısız oldu: %s",
+      "title": "Bildirim kanalı çalışmıyor"
+    },
+    "charge_almost_done": {
+      "body": "%[2]s sınırına yaklaşık %[1]d dakika kaldı (şu an %[3]s).",
+      "title": "Şarj bitmek üzere"
+    },
+    "charge_finished": {
+      "body": "Şarj %s seviyesinde durdu.%s",
+      "title": "Şarj durdu"
+    },
+    "charge_interrupted": {
+      "body": "Şarj cihazının elektriği %s seviyesinde kesildi.%s",
+      "title": "Şarj kesildi"
+    },
+    "charge_limit_reached": {
+      "body": "Şarj sınırına ulaşıldı: %s.%s",
+      "title": "Şarj tamamlandı"
+    },
+    "charge_port_open": {
+      "body": "Şarj kapağı %d dakikadır kablo takılmadan açık.",
+      "title": "Şarj kapağı açık"
+    },
+    "charge_started": {
+      "body": "Şarj %s seviyesinde başladı.%s",
+      "title": "Şarj başladı"
+    },
+    "climate_left_on": {
+      "body": "Araçta kimse yokken klima %d dakikadır açık.",
+      "title": "Klima açık kaldı"
+    },
+    "daily_summary": {
+      "body": "%s",
+      "title": "Günlük durum"
+    },
+    "data_recovered": {
+      "body": "TeslaMate yeniden veri kaydediyor.",
+      "title": "Veri akışı düzeldi"
+    },
+    "data_stale": {
+      "body": "TeslaMate %d saattir veri kaydetmedi.",
+      "title": "TeslaMate'ten veri yok"
+    },
+    "db_recovered": {
+      "body": "Sunucu yeniden veritabanına ulaşıyor.",
+      "title": "Veritabanı düzeldi"
+    },
+    "db_unreachable": {
+      "body": "Sunucu %d dakikadır veritabanına ulaşamıyor: TeslaMate verileri ve ayarlar kullanılamıyor.",
+      "title": "Veritabanına ulaşılamıyor"
+    },
+    "door_open": {
+      "body": "Park halindeyken %d dakikadır açık: %s.",
+      "title": "Açık kaldı"
+    },
+    "drive_summary": {
+      "body": "%[2]d dakikada %[1]s%[3]s.",
+      "title": "Sürüş bitti"
+    },
+    "geofence_entered": {
+      "body": "%s konumuna varıldı.",
+      "title": "Varış"
+    },
+    "geofence_left": {
+      "body": "%s konumundan ayrıldı.",
+      "title": "Ayrılış"
+    },
+    "live_session": {
+      "body": "%s",
+      "title": "Canlı şarj ve sürüş (Android)"
+    },
+    "mqtt_lost": {
+      "body": "%d dakikadır MQTT sunucusuna bağlanılamıyor: canlı veriler ve uyarılar duraklatıldı.",
+      "title": "MQTT bağlantısı koptu"
+    },
+    "mqtt_recovered": {
+      "body": "Canlı veriler ve uyarılar yeniden çalışıyor.",
+      "title": "MQTT bağlantısı düzeldi"
+    },
+    "not_plugged_in": {
+      "body": "Batarya %%%d ve araç şarja takılı değil.",
+      "title": "Şarja takılı değil"
+    },
+    "odometer_milestone": {
+      "body": "Araç %s'yi geçti.",
+      "title": "Kilometre eşiği"
+    },
+    "phone_paired": {
+      "body": "%s artık bu sunucudan bildirim alıyor.",
+      "title": "Telefon eşleşti"
+    },
+    "scheduled_charge_missed": {
+      "body": "Araç takılı ama şarj, planlanan saatten %d dakika sonra hâlâ başlamadı.",
+      "title": "Zamanlanmış şarj başlamadı"
+    },
+    "sentry_changed": {
+      "body": "%s",
+      "title": "Nöbetçi Modu"
+    },
+    "server_update_available": {
+      "body": "Tesymate sunucusu %s çıktı.",
+      "title": "Tesymate sunucu güncellemesi"
+    },
+    "server_updated": {
+      "body": "Sunucu artık %s sürümünde (önceki: %s).",
+      "title": "Tesymate sunucusu güncellendi"
+    },
+    "supercharger_idle": {
+      "body": "Şarj %d dakika önce bitti ve araç hâlâ takılı%s. Bekleme ücreti alınabilir.",
+      "title": "Şarj bitti, kablo hâlâ takılı"
+    },
+    "teslamate_unhealthy": {
+      "body": "TeslaMate aracı %d dakikadır sağlıksız olarak işaretliyor. TeslaMate kayıtlarına bakın.",
+      "title": "TeslaMate bir sorun bildiriyor"
+    },
+    "teslamate_update_available": {
+      "body": "TeslaMate %s çıktı.",
+      "title": "TeslaMate güncellemesi"
+    },
+    "teslamate_update_required": {
+      "body": "TeslaMate sürümünüz Tesymate'in ihtiyaç duyduğu %s sürümünden eski.",
+      "title": "TeslaMate güncellenmeli"
+    },
+    "test": {
+      "body": "Sunucunuzdan bildirimler çalışıyor.",
+      "title": "Tesymate deneme"
+    },
+    "tire_pressure_low": {
+      "body": "Lastik basıncını kontrol edin: %s.",
+      "title": "Lastik basıncı düşük"
+    },
+    "unusual_drain": {
+      "body": "Park halindeyken %d%% kayıp, %s saatte (şu an %d%%).%s",
+      "title": "Olağandışı batarya kaybı"
+    },
+    "weekly_summary": {
+      "body": "%s",
+      "title": "Haftanız"
+    },
+    "window_open": {
+      "body": "Park halindeyken bir cam %d dakikadır açık.",
+      "title": "Cam açık"
+    }
+  }
+}

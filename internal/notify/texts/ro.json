@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Un telefon",
+    "added": " %.1f kWh adăugați.",
+    "at": " la %s",
+    "chargePort": "portul de încărcare",
+    "dCharging": "se încarcă",
+    "dChargingUntil": "se încarcă, gata la %s (%s)",
+    "dClimateOff": "climatizare oprită",
+    "dClimateOn": "climatizare pornită",
+    "dClosed": "uși și geamuri închise",
+    "dComplete": "încărcare finalizată",
+    "dDrain": "−%[1]d%% în %[2]d h de staționare",
+    "dInside": "interior %s",
+    "dLimit": " (limită %d%%)",
+    "dLocked": "încuiată",
+    "dOpen": "⚠ Deschis: %s",
+    "dOutside": "exterior %s",
+    "dParkedDays": "parcată de %d zile",
+    "dParkedHours": "parcată de %d h",
+    "dPlugged": "conectată",
+    "dRange": "~%s",
+    "dScheduled": "conectată, pornește la %s",
+    "dSentry": "Modul Santinelă este pornit",
+    "dSentryOff": "Modul Santinelă este oprit",
+    "dTemps": "exterior %s · interior %s",
+    "dTempsAt": " (la %s)",
+    "dTires": "⚠ Presiune anvelope: %s",
+    "dUnlocked": "descuiată ⚠",
+    "dUnplugged": "neconectată",
+    "dUpdate": "Software-ul %s este gata de instalare",
+    "doors": "o ușă",
+    "efficiency": "eficiență %s",
+    "fl": "stânga față",
+    "fr": "dreapta față",
+    "frunk": "portbagajul din față",
+    "limit": " Limită: %d%%.",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "stânga spate",
+    "rr": "dreapta spate",
+    "sentry": " Modul Santinelă este pornit.",
+    "sentryOff": "Modul Santinelă a fost oprit.",
+    "sentryOn": "Modul Santinelă a fost pornit.",
+    "thousands": ".",
+    "trunk": "portbagajul",
+    "unknown": "necunoscut",
+    "used": "; baterie −%d%%",
+    "wCharge": "%d încărcare",
+    "wCharges": "%d încărcări",
+    "wDrive": "%d călătorie",
+    "wDrives": "%d călătorii",
+    "wNone": "Nicio călătorie sau încărcare săptămâna aceasta.",
+    "wUsed": "%s kWh consumați",
+    "windows": "un geam"
+  },
+  "params": {
+    "battery_low_percent": "Baterie sub",
+    "battery_low_range_km": "Sau autonomie sub",
+    "cabin_hot_celsius": "De la",
+    "charge_almost_done_minutes": "Minute rămase",
+    "charge_port_open_minutes": "Deschis de",
+    "climate_on_minutes": "Pornită de",
+    "daily_summary_time": "Ora",
+    "door_open_minutes": "Deschis de",
+    "drain_percent": "Baterie pierdută într-o zi",
+    "mqtt_lost_minutes": "Deconectat de",
+    "not_plugged_in_percent": "Baterie sub",
+    "not_plugged_in_time": "Amintește la",
+    "odometer_every_km": "La fiecare",
+    "scheduled_charge_minutes": "Minute de întârziere",
+    "supercharger_idle_minutes": "Timp după încărcare",
+    "tire_pressure_min_bar": "Presiunea minimă în anvelope",
+    "unlocked_minutes": "Descuiată de",
+    "weekly_summary_day": "Ziua",
+    "weekly_summary_time": "Ora",
+    "window_open_minutes": "Geam deschis de"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Cheie API nouă",
+      "body": "A fost creată o cheie API nouă: %s."
+    },
+    "battery_low": {
+      "title": "Baterie descărcată",
+      "body": "Bateria este la %d%%%s cu mașina parcată."
+    },
+    "cabin_hot": {
+      "title": "Habitaclu fierbinte",
+      "body": "În habitaclul mașinii parcate sunt %s."
+    },
+    "car_unlocked": {
+      "title": "Mașina a rămas descuiată",
+      "body": "Descuiată de %d minute și nu e nimeni înăuntru."
+    },
+    "car_update_available": {
+      "title": "Actualizare software disponibilă",
+      "body": "Software-ul Tesla %s este gata de instalare."
+    },
+    "car_updated": {
+      "title": "Software actualizat",
+      "body": "Software-ul Tesla a fost actualizat de la %s la %s."
+    },
+    "channel_failing": {
+      "title": "Canalul de notificări nu funcționează",
+      "body": "%s (%s) a eșuat de trei ori la rând: %s"
+    },
+    "charge_almost_done": {
+      "title": "Încărcare aproape gata",
+      "body": "Mai sunt circa %[1]d minute până la %[2]s (acum %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Încărcarea s-a oprit",
+      "body": "Încărcarea s-a oprit la %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Încărcare întreruptă",
+      "body": "Încărcătorul a rămas fără curent la %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Încărcare finalizată",
+      "body": "Limita de încărcare a fost atinsă: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Portul de încărcare deschis",
+      "body": "Portul de încărcare este deschis de %d minute fără cablu."
+    },
+    "charge_started": {
+      "title": "Încărcarea a început",
+      "body": "Încărcarea a început la %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Climatizarea a rămas pornită",
+      "body": "Climatizarea funcționează de %d minute și nu e nimeni în mașină."
+    },
+    "daily_summary": {
+      "title": "Stare zilnică",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Datele vin din nou",
+      "body": "TeslaMate înregistrează din nou date."
+    },
+    "data_stale": {
+      "title": "Nicio dată de la TeslaMate",
+      "body": "TeslaMate nu a înregistrat nimic de %d ore."
+    },
+    "db_recovered": {
+      "title": "Baza de date accesibilă din nou",
+      "body": "Serverul ajunge din nou la baza sa de date."
+    },
+    "db_unreachable": {
+      "title": "Baza de date inaccesibilă",
+      "body": "Serverul nu a ajuns la baza sa de date de %d minute: datele TeslaMate și setările nu sunt disponibile."
+    },
+    "door_open": {
+      "title": "A rămas deschis",
+      "body": "Deschis de %d minute cu mașina parcată: %s."
+    },
+    "drive_summary": {
+      "title": "Călătorie încheiată",
+      "body": "%s în %d minute%s."
+    },
+    "geofence_entered": {
+      "title": "Sosire",
+      "body": "Sosire la %s."
+    },
+    "geofence_left": {
+      "title": "Plecare",
+      "body": "Plecare de la %s."
+    },
+    "live_session": {
+      "title": "Încărcare și condus în direct (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "Conexiunea MQTT pierdută",
+      "body": "Nicio conexiune la brokerul MQTT de %d minute: datele în direct și alertele sunt în pauză."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT conectat din nou",
+      "body": "Datele în direct și alertele funcționează din nou."
+    },
+    "not_plugged_in": {
+      "title": "Neconectată",
+      "body": "Bateria este la %d%% și mașina nu este conectată."
+    },
+    "odometer_milestone": {
+      "title": "Prag de kilometraj",
+      "body": "Mașina a depășit %s."
+    },
+    "phone_paired": {
+      "title": "Telefon asociat",
+      "body": "%s primește acum notificări de la acest server."
+    },
+    "scheduled_charge_missed": {
+      "title": "Încărcarea programată nu a pornit",
+      "body": "Mașina este conectată, dar încărcarea nu a pornit la %d minute după ora programată."
+    },
+    "sentry_changed": {
+      "title": "Modul Santinelă",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Actualizare server Tesymate",
+      "body": "Serverul Tesymate %s este disponibil."
+    },
+    "server_updated": {
+      "title": "Server Tesymate actualizat",
+      "body": "Serverul rulează acum %s (înainte %s)."
+    },
+    "supercharger_idle": {
+      "title": "Încă conectată după încărcare",
+      "body": "Încărcarea s-a terminat acum %d minute și mașina este încă conectată%s. Se pot aplica taxe de staționare."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate raportează o problemă",
+      "body": "TeslaMate marchează mașina ca nefuncțională de %d minute. Verificați jurnalele TeslaMate."
+    },
+    "teslamate_update_available": {
+      "title": "Actualizare TeslaMate",
+      "body": "TeslaMate %s este disponibil."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate trebuie actualizat",
+      "body": "TeslaMate este mai vechi decât %s, de care are nevoie Tesymate."
+    },
+    "test": {
+      "title": "Test Tesymate",
+      "body": "Notificările de la serverul dvs. funcționează."
+    },
+    "tire_pressure_low": {
+      "title": "Presiune scăzută în anvelope",
+      "body": "Verificați presiunea în anvelope: %s."
+    },
+    "unusual_drain": {
+      "title": "Descărcare neobișnuită",
+      "body": "S-a pierdut %d%% în %s ore de staționare (acum %d%%).%s"
+    },
+    "weekly_summary": {
+      "title": "Săptămâna dvs.",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Geam deschis",
+      "body": "Un geam este deschis de %d minute cu mașina parcată."
+    }
+  }
+}

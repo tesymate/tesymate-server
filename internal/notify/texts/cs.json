@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Telefon",
+    "added": " Přidáno %.1f kWh.",
+    "at": " (%s)",
+    "chargePort": "nabíjecí port",
+    "dCharging": "nabíjí se",
+    "dChargingUntil": "nabíjí se, hotovo %s (%s)",
+    "dClimateOff": "klimatizace vypnutá",
+    "dClimateOn": "klimatizace zapnutá",
+    "dClosed": "dveře a okna zavřená",
+    "dComplete": "nabíjení dokončeno",
+    "dDrain": "ztráta %[1]d %% za %[2]d h parkování",
+    "dInside": "uvnitř %s",
+    "dLimit": " (limit %d %%)",
+    "dLocked": "zamčeno",
+    "dOpen": "⚠ Otevřeno: %s",
+    "dOutside": "venku %s",
+    "dParkedDays": "zaparkováno %d dní",
+    "dParkedHours": "zaparkováno %d h",
+    "dPlugged": "připojeno",
+    "dRange": "~%s",
+    "dScheduled": "připojeno, začne v %s",
+    "dSentry": "Režim Strážce je zapnutý",
+    "dSentryOff": "Režim Strážce je vypnutý",
+    "dTemps": "venku %s · uvnitř %s",
+    "dTempsAt": " (v %s)",
+    "dTires": "⚠ Tlak v pneumatikách: %s",
+    "dUnlocked": "odemčeno ⚠",
+    "dUnplugged": "nepřipojeno",
+    "dUpdate": "Software %s je připraven k instalaci",
+    "doors": "dveře",
+    "efficiency": "účinnost %s",
+    "fl": "levá přední",
+    "fr": "pravá přední",
+    "frunk": "přední kufr",
+    "limit": " Limit: %d %%.",
+    "pct": "%d %%",
+    "range": " (%s)",
+    "rl": "levá zadní",
+    "rr": "pravá zadní",
+    "sentry": " Režim Strážce je zapnutý.",
+    "sentryOff": "Režim Strážce byl vypnut.",
+    "sentryOn": "Režim Strážce byl zapnut.",
+    "thousands": " ",
+    "trunk": "kufr",
+    "unknown": "neznámé",
+    "used": "; baterie −%d %%",
+    "wCharge": "Nabíjení: %d",
+    "wCharges": "Nabíjení: %d",
+    "wDrive": "Jízdy: %d",
+    "wDrives": "Jízdy: %d",
+    "wNone": "Tento týden žádné jízdy ani nabíjení.",
+    "wUsed": "spotřeba %s kWh",
+    "windows": "okno"
+  },
+  "params": {
+    "battery_low_percent": "Baterie pod",
+    "battery_low_range_km": "Nebo dojezd pod",
+    "cabin_hot_celsius": "Od",
+    "charge_almost_done_minutes": "Zbývající minuty",
+    "charge_port_open_minutes": "Otevřeno po dobu",
+    "climate_on_minutes": "Zapnuto po dobu",
+    "daily_summary_time": "Čas",
+    "door_open_minutes": "Otevřeno po dobu",
+    "drain_percent": "Ztráta baterie za den",
+    "mqtt_lost_minutes": "Odpojeno po dobu",
+    "not_plugged_in_percent": "Baterie pod",
+    "not_plugged_in_time": "Připomenout v",
+    "odometer_every_km": "Každých",
+    "scheduled_charge_minutes": "Minuty zpoždění",
+    "supercharger_idle_minutes": "Doba po nabití",
+    "tire_pressure_min_bar": "Nejnižší tlak v pneumatikách",
+    "unlocked_minutes": "Odemčeno po dobu",
+    "weekly_summary_day": "Den",
+    "weekly_summary_time": "Čas",
+    "window_open_minutes": "Okno otevřené po dobu"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Nový klíč API",
+      "body": "Byl vytvořen nový klíč API: %s."
+    },
+    "battery_low": {
+      "title": "Slabá baterie",
+      "body": "Baterie zaparkovaného vozu má %d %%%s."
+    },
+    "cabin_hot": {
+      "title": "Horko v kabině",
+      "body": "V kabině zaparkovaného vozu je %s."
+    },
+    "car_unlocked": {
+      "title": "Vůz nezamčený",
+      "body": "Odemčeno %d min a uvnitř nikdo není."
+    },
+    "car_update_available": {
+      "title": "K dispozici je aktualizace softwaru",
+      "body": "Software Tesla %s je připraven k instalaci."
+    },
+    "car_updated": {
+      "title": "Software aktualizován",
+      "body": "Software Tesla aktualizován z %s na %s."
+    },
+    "channel_failing": {
+      "title": "Kanál oznámení selhává",
+      "body": "%s (%s) selhal třikrát za sebou: %s"
+    },
+    "charge_almost_done": {
+      "title": "Nabíjení téměř hotovo",
+      "body": "Zbývá asi %[1]d min do %[2]s (nyní %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Nabíjení zastaveno",
+      "body": "Nabíjení se zastavilo na %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Nabíjení přerušeno",
+      "body": "Nabíječka ztratila napájení na %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Nabíjení dokončeno",
+      "body": "Dosažen limit nabíjení: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Nabíjecí port otevřený",
+      "body": "Nabíjecí port je otevřený %d min bez kabelu."
+    },
+    "charge_started": {
+      "title": "Nabíjení zahájeno",
+      "body": "Nabíjení začalo na %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Klimatizace zůstala zapnutá",
+      "body": "Klimatizace běží %d min a ve voze nikdo není."
+    },
+    "daily_summary": {
+      "title": "Denní stav",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Data opět přicházejí",
+      "body": "TeslaMate opět zaznamenává data."
+    },
+    "data_stale": {
+      "title": "Žádná data z TeslaMate",
+      "body": "TeslaMate nic nezaznamenal %d h."
+    },
+    "db_recovered": {
+      "title": "Databáze opět dostupná",
+      "body": "Server se opět dostane ke své databázi."
+    },
+    "db_unreachable": {
+      "title": "Databáze nedostupná",
+      "body": "Server se %d min nedostal ke své databázi: data TeslaMate a nastavení nejsou k dispozici."
+    },
+    "door_open": {
+      "title": "Zůstalo otevřené",
+      "body": "Otevřeno %d min při parkování: %s."
+    },
+    "drive_summary": {
+      "title": "Jízda dokončena",
+      "body": "%s za %d min%s."
+    },
+    "geofence_entered": {
+      "title": "Příjezd",
+      "body": "Příjezd: %s."
+    },
+    "geofence_left": {
+      "title": "Odjezd",
+      "body": "Odjezd: %s."
+    },
+    "live_session": {
+      "title": "Živé nabíjení a jízda (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "Spojení MQTT ztraceno",
+      "body": "Bez spojení s brokerem MQTT %d min: živá data a upozornění jsou pozastavena."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT opět připojeno",
+      "body": "Živá data a upozornění opět fungují."
+    },
+    "not_plugged_in": {
+      "title": "Nepřipojeno",
+      "body": "Baterie má %d %% a vůz není připojený."
+    },
+    "odometer_milestone": {
+      "title": "Milník tachometru",
+      "body": "Vůz překonal %s."
+    },
+    "phone_paired": {
+      "title": "Telefon spárován",
+      "body": "%s nyní dostává oznámení z tohoto serveru."
+    },
+    "scheduled_charge_missed": {
+      "title": "Plánované nabíjení nezačalo",
+      "body": "Vůz je připojený, ale nabíjení nezačalo ani %d min po plánovaném čase."
+    },
+    "sentry_changed": {
+      "title": "Režim Strážce",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Aktualizace serveru Tesymate",
+      "body": "Je k dispozici server Tesymate %s."
+    },
+    "server_updated": {
+      "title": "Server Tesymate aktualizován",
+      "body": "Server nyní běží ve verzi %s (dříve %s)."
+    },
+    "supercharger_idle": {
+      "title": "Po nabití stále připojeno",
+      "body": "Nabíjení skončilo před %d min a vůz je stále připojený%s. Mohou být účtovány poplatky za blokování."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate hlásí problém",
+      "body": "TeslaMate označuje vůz %d min za nezdravý. Zkontrolujte protokoly TeslaMate."
+    },
+    "teslamate_update_available": {
+      "title": "Aktualizace TeslaMate",
+      "body": "Je k dispozici TeslaMate %s."
+    },
+    "teslamate_update_required": {
+      "title": "Je nutná aktualizace TeslaMate",
+      "body": "Váš TeslaMate je starší než %s, kterou Tesymate potřebuje."
+    },
+    "test": {
+      "title": "Test Tesymate",
+      "body": "Oznámení z vašeho serveru fungují."
+    },
+    "tire_pressure_low": {
+      "title": "Nízký tlak v pneumatikách",
+      "body": "Zkontrolujte tlak v pneumatikách: %s."
+    },
+    "unusual_drain": {
+      "title": "Neobvyklé vybíjení baterie",
+      "body": "Ztráta %d %% za %s h při parkování (nyní %d %%).%s"
+    },
+    "weekly_summary": {
+      "title": "Váš týden",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Otevřené okno",
+      "body": "Okno je otevřené %d min při parkování."
+    }
+  }
+}

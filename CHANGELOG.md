@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-07
+
+First public release.
+
+Installations that ran a pre-release server have to set up Tesymate's own schema again: stop the
+server, run `DROP SCHEMA tesymate CASCADE;` in TeslaMate's database and start it again. TeslaMate's
+data is not affected. API keys, tags, notes and notification settings are created again.
+
+[Unreleased]: https://github.com/tesymate/tesymate-server/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/tesymate/tesymate-server/releases/tag/v1.0.0

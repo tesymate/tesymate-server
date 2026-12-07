@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Egy telefon",
+    "added": " %.1f kWh hozzáadva.",
+    "at": " (%s)",
+    "chargePort": "a töltőnyílás",
+    "dCharging": "töltés folyamatban",
+    "dChargingUntil": "töltés, kész %s (%s)",
+    "dClimateOff": "klíma kikapcsolva",
+    "dClimateOn": "klíma bekapcsolva",
+    "dClosed": "ajtók és ablakok zárva",
+    "dComplete": "töltés kész",
+    "dDrain": "%[1]d%% fogyott %[2]d óra parkolás alatt",
+    "dInside": "bent %s",
+    "dLimit": " (korlát %d%%)",
+    "dLocked": "zárva",
+    "dOpen": "⚠ Nyitva: %s",
+    "dOutside": "kint %s",
+    "dParkedDays": "%d napja parkol",
+    "dParkedHours": "%d órája parkol",
+    "dPlugged": "csatlakoztatva",
+    "dRange": "~%s",
+    "dScheduled": "csatlakoztatva, indul: %s",
+    "dSentry": "az Őrszem mód be van kapcsolva",
+    "dSentryOff": "az Őrszem mód ki van kapcsolva",
+    "dTemps": "kint %s · bent %s",
+    "dTempsAt": " (%s-kor)",
+    "dTires": "⚠ Keréknyomás: %s",
+    "dUnlocked": "nyitva ⚠",
+    "dUnplugged": "nincs csatlakoztatva",
+    "dUpdate": "A(z) %s szoftver telepítésre kész",
+    "doors": "egy ajtó",
+    "efficiency": "hatásfok %s",
+    "fl": "bal első",
+    "fr": "jobb első",
+    "frunk": "az első csomagtartó",
+    "limit": " Korlát: %d%%.",
+    "pct": "%d%%",
+    "range": " (%s)",
+    "rl": "bal hátsó",
+    "rr": "jobb hátsó",
+    "sentry": " Az Őrszem mód be van kapcsolva.",
+    "sentryOff": "Az Őrszem mód kikapcsolt.",
+    "sentryOn": "Az Őrszem mód bekapcsolt.",
+    "thousands": " ",
+    "trunk": "a csomagtartó",
+    "unknown": "ismeretlen",
+    "used": "; akkumulátor −%d%%",
+    "wCharge": "%d töltés",
+    "wCharges": "%d töltés",
+    "wDrive": "%d út",
+    "wDrives": "%d út",
+    "wNone": "Ezen a héten nem volt út vagy töltés.",
+    "wUsed": "%s kWh felhasználva",
+    "windows": "egy ablak"
+  },
+  "params": {
+    "battery_low_percent": "Akkumulátor ez alatt",
+    "battery_low_range_km": "Vagy hatótáv ez alatt",
+    "cabin_hot_celsius": "Ettől felfelé",
+    "charge_almost_done_minutes": "Hátralévő perc",
+    "charge_port_open_minutes": "Nyitva ennyi ideje",
+    "climate_on_minutes": "Bekapcsolva ennyi ideje",
+    "daily_summary_time": "Időpont",
+    "door_open_minutes": "Nyitva ennyi ideje",
+    "drain_percent": "Egy nap alatti merülés",
+    "mqtt_lost_minutes": "Megszakadva ennyi ideje",
+    "not_plugged_in_percent": "Akkumulátor ez alatt",
+    "not_plugged_in_time": "Emlékeztető ekkor",
+    "odometer_every_km": "Minden",
+    "scheduled_charge_minutes": "Késés percben",
+    "supercharger_idle_minutes": "Idő a töltés után",
+    "tire_pressure_min_bar": "Legalacsonyabb keréknyomás",
+    "unlocked_minutes": "Nyitva ennyi ideje",
+    "weekly_summary_day": "Nap",
+    "weekly_summary_time": "Időpont",
+    "window_open_minutes": "Ablak nyitva ennyi ideje"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Új API-kulcs",
+      "body": "Új API-kulcs jött létre: %s."
+    },
+    "battery_low": {
+      "title": "Alacsony akkumulátorszint",
+      "body": "Parkolás közben az akkumulátor %d%%%s."
+    },
+    "cabin_hot": {
+      "title": "Forró utastér",
+      "body": "A parkoló autó utasterében %s van."
+    },
+    "car_unlocked": {
+      "title": "Az autó nincs bezárva",
+      "body": "%d perce nyitva, és senki sincs benne."
+    },
+    "car_update_available": {
+      "title": "Szoftverfrissítés érhető el",
+      "body": "A(z) %s Tesla-szoftver telepítésre kész."
+    },
+    "car_updated": {
+      "title": "Szoftver frissítve",
+      "body": "A Tesla-szoftver frissült: %s → %s."
+    },
+    "channel_failing": {
+      "title": "Az értesítési csatorna hibás",
+      "body": "%s (%s) háromszor egymás után hibát jelzett: %s"
+    },
+    "charge_almost_done": {
+      "title": "A töltés majdnem kész",
+      "body": "Kb. %[1]d perc van hátra %[2]s-ig (most %[3]s)."
+    },
+    "charge_finished": {
+      "title": "A töltés leállt",
+      "body": "A töltés %s szinten leállt.%s"
+    },
+    "charge_interrupted": {
+      "title": "A töltés megszakadt",
+      "body": "A töltő %s szinten áramot vesztett.%s"
+    },
+    "charge_limit_reached": {
+      "title": "A töltés befejeződött",
+      "body": "Elérte a töltési korlátot: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Nyitott töltőnyílás",
+      "body": "A töltőnyílás %d perce nyitva van kábel nélkül."
+    },
+    "charge_started": {
+      "title": "A töltés elindult",
+      "body": "A töltés %s szintről indult.%s"
+    },
+    "climate_left_on": {
+      "title": "Bekapcsolva maradt a klíma",
+      "body": "A klíma %d perce megy, és senki sincs az autóban."
+    },
+    "daily_summary": {
+      "title": "Napi állapot",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Újra jönnek az adatok",
+      "body": "A TeslaMate újra rögzít adatokat."
+    },
+    "data_stale": {
+      "title": "Nincs adat a TeslaMate-től",
+      "body": "A TeslaMate %d órája nem rögzített semmit."
+    },
+    "db_recovered": {
+      "title": "Az adatbázis újra elérhető",
+      "body": "A szerver újra eléri az adatbázisát."
+    },
+    "db_unreachable": {
+      "title": "Az adatbázis nem érhető el",
+      "body": "A szerver %d perce nem éri el az adatbázisát: a TeslaMate-adatok és a beállítások nem érhetők el."
+    },
+    "door_open": {
+      "title": "Nyitva maradt",
+      "body": "Parkolás közben %d perce nyitva: %s."
+    },
+    "drive_summary": {
+      "title": "Az út véget ért",
+      "body": "%s %d perc alatt%s."
+    },
+    "geofence_entered": {
+      "title": "Megérkezés",
+      "body": "Megérkezett: %s."
+    },
+    "geofence_left": {
+      "title": "Indulás",
+      "body": "Elindult: %s."
+    },
+    "live_session": {
+      "title": "Élő töltés és vezetés (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "Megszakadt az MQTT-kapcsolat",
+      "body": "%d perce nincs kapcsolat az MQTT-brókerrel: az élő adatok és a riasztások szünetelnek."
+    },
+    "mqtt_recovered": {
+      "title": "Az MQTT újra kapcsolódott",
+      "body": "Az élő adatok és a riasztások újra működnek."
+    },
+    "not_plugged_in": {
+      "title": "Nincs töltőre dugva",
+      "body": "Az akkumulátor %d%%, és az autó nincs töltőre dugva."
+    },
+    "odometer_milestone": {
+      "title": "Kilométer-mérföldkő",
+      "body": "Az autó túllépte a(z) %s-t."
+    },
+    "phone_paired": {
+      "title": "Telefon párosítva",
+      "body": "%s mostantól értesítéseket kap erről a szerverről."
+    },
+    "scheduled_charge_missed": {
+      "title": "Nem indult el az ütemezett töltés",
+      "body": "Az autó töltőre van dugva, de a töltés az ütemezett idő után %d perccel sem indult el."
+    },
+    "sentry_changed": {
+      "title": "Őrszem mód",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-szerverfrissítés",
+      "body": "Elérhető a(z) %s Tesymate-szerver."
+    },
+    "server_updated": {
+      "title": "Tesymate-szerver frissítve",
+      "body": "A szerver most a(z) %s verziót futtatja (korábban %s)."
+    },
+    "supercharger_idle": {
+      "title": "Töltés után is csatlakoztatva",
+      "body": "A töltés %d perce véget ért, és az autó még mindig csatlakoztatva van%s. Várakozási díj számítható fel."
+    },
+    "teslamate_unhealthy": {
+      "title": "A TeslaMate problémát jelez",
+      "body": "A TeslaMate %d perce hibásnak jelöli az autót. Nézze meg a TeslaMate naplóit."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-frissítés",
+      "body": "Elérhető a(z) %s TeslaMate."
+    },
+    "teslamate_update_required": {
+      "title": "A TeslaMate frissítése szükséges",
+      "body": "A TeslaMate régebbi, mint a Tesymate által igényelt %s."
+    },
+    "test": {
+      "title": "Tesymate-teszt",
+      "body": "A szervere értesítései működnek."
+    },
+    "tire_pressure_low": {
+      "title": "Alacsony keréknyomás",
+      "body": "Ellenőrizze a keréknyomást: %s."
+    },
+    "unusual_drain": {
+      "title": "Szokatlan akkumulátor-merülés",
+      "body": "%d%% fogyott %s óra parkolás alatt (most %d%%).%s"
+    },
+    "weekly_summary": {
+      "title": "Az Ön hete",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Nyitott ablak",
+      "body": "Parkolás közben egy ablak %d perce nyitva van."
+    }
+  }
+}

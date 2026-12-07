@@ -1,0 +1,3171 @@
+openapi: 3.0.3
+info:
+  title: Tesymate Server API
+  version: 1.0.0
+  license:
+    name: AGPL-3.0-only
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+  description: |
+    Self-hosted API that runs next to TeslaMate and exposes its data to Tesymate apps.
+
+    Conventions:
+    - All timestamps are UTC, RFC 3339.
+    - All quantities are metric/SI (km, km/h, kWh, kW, °C, bar). Clients convert using `/v1/settings`.
+    - Lists use keyset pagination: pass the returned `next_cursor` as `cursor`.
+    - Errors are `application/problem+json` (RFC 9457).
+servers:
+  - url: /
+security:
+  - apiKey: []
+
+tags:
+  - name: system
+  - name: cars
+  - name: drives
+  - name: charges
+  - name: timeline
+  - name: stats
+  - name: live
+  - name: export
+  - name: tags
+  - name: accel
+  - name: notifications
+
+paths:
+  /v1/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Liveness and dependency status
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: A dependency is down
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /v1/server:
+    get:
+      tags: [system]
+      operationId: getServerInfo
+      summary: Server, TeslaMate and database versions, update status and feature flags
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServerInfo" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/me:
+    get:
+      tags: [system]
+      operationId: getMe
+      summary: The API key used for this request
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiKeyInfo" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/settings:
+    get:
+      tags: [system]
+      operationId: getSettings
+      summary: TeslaMate user preferences (units, language)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars:
+    get:
+      tags: [cars]
+      operationId: listCars
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Car" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [cars]
+      operationId: getCar
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Car" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/state:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [live]
+      operationId: getCarState
+      summary: Latest known vehicle state (from MQTT, falls back to database)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CarState" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/live:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [live]
+      operationId: streamCarState
+      summary: Server-Sent Events stream of state changes
+      description: |
+        Requires the `live` scope. The first event is a full `snapshot` (CarState);
+        subsequent `patch` events contain only changed fields. A `ping` comment is
+        sent every 20 seconds.
+
+        Session events travel inside `patch`:
+        - `session`: a drive or charge started (a LiveSession with the samples so far)
+          or ended (`null`).
+        - `session_sample`: one LiveSample to append to `session.samples`.
+
+        With the `accel_live` feature, `accel` events carry the 0-100 timer's state (AccelLive)
+        whenever it changes. Clients ignore event types they do not know.
+      responses:
+        "200":
+          description: Event stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/efficiency:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getEfficiency
+      summary: Consumption by outside temperature, average speed and month
+      description: |
+        Drives of at least 1 km with known energy (rated range used × the car's rated
+        efficiency). Consumption is energy-weighted: total energy / total distance per group.
+        Temperature bands are 5 °C wide, speed bands 10 km/h wide (average speed of the drive;
+        the last band is open-ended from 120 km/h).
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Efficiency" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drive-analytics:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getDriveAnalytics
+      summary: Driving totals per day, week or month, consumption by speed and temperature, and cost
+      description: |
+        Finished drives that started in the range and match the tag filter, the same drives the
+        drive list shows. Buckets run from `from` (or the first matching drive) to `to` (or now,
+        whichever is earlier), including buckets without drives; at most 1000 buckets.
+
+        Energy is rated range used × the car's rated efficiency, like the drive list.
+        Consumption (`wh_per_km`) is energy-weighted and only counts drives of at least 1 km with
+        known energy; `by_speed` and `by_temperature` use the same drives and bands as
+        `GET /v1/cars/{carId}/efficiency`. Average speed is distance / driving time.
+
+        Cost is an estimate: energy used × the price per kWh of the finished charges with a cost
+        that started in the range (cost / energy added, so charging losses are included). When
+        the range has no charge with a cost, the price comes from all of the car's charges with a
+        cost (`cost_basis.source` = `all_time`); with none at all, cost fields are null. Feature
+        `drive_analytics`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split days, weeks and months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+        - name: bucket
+          in: query
+          description: Bucket size. Default month.
+          schema: { type: string, enum: [day, week, month], default: month }
+        - name: week_start
+          in: query
+          description: First day of a week bucket, 0 = Sunday … 6 = Saturday. Default 1 (Monday).
+          schema: { type: integer, minimum: 0, maximum: 6, default: 1 }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DriveAnalytics" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drive-map:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getDriveMap
+      summary: Simplified routes of the drives in a range, for drawing them on one map
+      description: |
+        Finished drives that started in the range and match the tag filter, newest first, at most
+        `limit`. Each route is simplified to about 50 m and sent as a Google encoded polyline
+        (precision 5), so a year of drives stays a few hundred kilobytes. Routes are computed once
+        per drive from TeslaMate's positions and cached in the `tesymate` schema; the first
+        request after an install may take a while for older drives, and the server also does this
+        in the background at startup. Responses are gzip-compressed when the client accepts it.
+        Feature `drive_map`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: limit
+          in: query
+          description: Most drives to return, newest first.
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 5000 }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DriveMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charge-analytics:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getChargeAnalytics
+      summary: Charging totals per day, week or month
+      description: |
+        Finished charges that started in the range and match the charger kind and tag filter, the
+        same charges the timeline shows under Charges. Buckets run from `from` (or the first
+        matching charge) to `to` (or now, whichever is earlier), including buckets without
+        charges; at most 1000 buckets. A charge is DC when the car reported a fast charger.
+
+        Range added is the rated range gained. Efficiency is energy added / energy used over the
+        charges where TeslaMate measured both. Cost is the sum of the costs set on charges (in
+        their currency); charges without a cost are left out of it and of `cost_per_kwh`, and
+        `costed_charges` says how many had one. Feature `charge_analytics`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split days, weeks and months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+        - name: bucket
+          in: query
+          description: Bucket size. Default month.
+          schema: { type: string, enum: [day, week, month], default: month }
+        - name: week_start
+          in: query
+          description: First day of a week bucket, 0 = Sunday … 6 = Saturday. Default 1 (Monday).
+          schema: { type: integer, minimum: 0, maximum: 6, default: 1 }
+        - name: charger
+          in: query
+          description: Only charges of this kind, `ac` or `dc`. Default both.
+          schema: { type: string, enum: [ac, dc] }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChargeAnalytics" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charge-map:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getChargeMap
+      summary: Where the charges in a range happened, for drawing them on one map
+      description: |
+        Finished charges that started in the range and match the charger kind and tag filter,
+        newest first, at most `limit`, each with its position, place and AC/DC kind. One row per
+        charge, read from the charge table only. Responses are gzip-compressed when the client
+        accepts it. Feature `charge_map`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: limit
+          in: query
+          description: Most charges to return, newest first.
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 5000 }
+        - name: charger
+          in: query
+          description: Only charges of this kind, `ac` or `dc`. Default both.
+          schema: { type: string, enum: [ac, dc] }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChargeMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/parked-analytics:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getParkedAnalytics
+      summary: Parked time, energy lost while parked and its cost per day, week or month
+      description: |
+        Parked periods that started in the range, the same ones the timeline shows under Parked:
+        from the end of a drive to the start of the next (the current one ends now). Each period
+        counts in the bucket where it started. Buckets run from `from` (or the first period) to
+        `to` (or now, whichever is earlier); at most 1000 buckets.
+
+        Range lost is the rated range at the end of the drive minus at the start of the next, and
+        is only measured when no charge happened in between (`measured_parks`); energy is that
+        × the car's rated efficiency. Cost is an estimate: energy lost × the price per kWh of the
+        range's charges with a cost, with the same fallback as `drive-analytics`. Parked periods
+        carry no tags, so there is no tag filter. Feature `parked_analytics`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split days, weeks and months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+        - name: bucket
+          in: query
+          description: Bucket size. Default month.
+          schema: { type: string, enum: [day, week, month], default: month }
+        - name: week_start
+          in: query
+          description: First day of a week bucket, 0 = Sunday … 6 = Saturday. Default 1 (Monday).
+          schema: { type: integer, minimum: 0, maximum: 6, default: 1 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParkedAnalytics" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/parked-map:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getParkedMap
+      summary: Where the car was parked in a range, for drawing it on one map
+      description: |
+        Parked periods that started in the range, newest first, at most `limit`, each with the
+        position where the drive before it ended, its place, duration and range lost (when no
+        charge happened in between). Gzip-compressed when the client accepts it. Feature
+        `parked_map`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: limit
+          in: query
+          description: Most parked periods to return, newest first.
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 5000 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParkedMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/parked-drain:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getParkedDrain
+      summary: Range lost while parked, and how much of it the car spent awake
+      description: |
+        A parked period runs from the end of one drive to the start of the next. Periods shorter
+        than an hour, without range readings, or with a charge in between are left out. Energy is
+        range lost × the car's rated efficiency. "Awake" is time in TeslaMate's `online` state;
+        asleep and offline count as asleep, since newer cars report sleep as offline.
+        `km_per_awake_hour` and `km_per_asleep_hour` come from a least-squares fit of range lost
+        against awake and asleep hours; they are null when the data cannot separate the two.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParkedDrain" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charging-stats:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getChargingStats
+      summary: Charging totals, AC/DC split, places, months and the typical DC curve
+      description: |
+        Finished charging sessions that started in the range. A session is DC when the car
+        reported a fast charger at any point. Cost per kWh only counts sessions with a cost, and
+        `costed_sessions` says how many those are. The DC curve averages each session's power
+        within 5% battery-level steps, then takes the median (typical) and the maximum (best)
+        across sessions, so one long slow session does not outweigh many short fast ones.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split months. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChargingStats" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/software:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getSoftwareHistory
+      summary: Software versions installed on the car, newest first
+      description: |
+        From TeslaMate's `updates` table. The oldest record often has no install time: it is the
+        version TeslaMate first saw, not an update, and is marked `first_seen`. A version installed
+        twice appears twice.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SoftwareHistory" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/places:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getPlaces
+      summary: Most visited places, time spent and charging there
+      description: |
+        A visit is a stop of at least 15 minutes after a drive that ended in the range; shorter
+        stops are mostly TeslaMate splitting one trip. Places are grouped by their label (the
+        geofence name, or the address), so one place can span several nearby addresses with the
+        same name. Up to 25 places, most visits first; the location is where the latest visit
+        ended. Time spent counts up to the next drive (or now for the current stop).
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Places" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/speed:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getSpeedStats
+      summary: Time spent in each speed band, average and top speeds, fastest drives
+      description: |
+        Driving time per 10 km/h band comes from the time between consecutive positions of each
+        drive (gaps capped at 30 s), analyzed once per drive and cached in the `tesymate`
+        schema. The first request after an install may take several seconds while older drives
+        are analyzed; the server also does this in the background at startup.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpeedStats" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/year-review:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getYearReview
+      summary: A calendar year in numbers, for the shareable year in review
+      parameters:
+        - name: year
+          in: query
+          description: Calendar year in the given time zone. Defaults to the current year.
+          schema: { type: integer, minimum: 2000, maximum: 2100 }
+        - name: tz
+          in: query
+          description: IANA time zone for the year's boundaries, days and months. Defaults to UTC.
+          schema: { type: string, default: UTC }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/YearReview" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/export/drives:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [export]
+      operationId: exportDrives
+      summary: Drives as CSV (UTF-8 with a byte order mark, metric units)
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone for the local time columns. Defaults to UTC.
+          schema: { type: string, default: UTC }
+        - name: sep
+          in: query
+          description: |
+            Column separator. With `;` numbers use a decimal comma, which is what spreadsheet apps
+            expect in locales such as Turkish or German.
+          schema: { type: string, enum: [",", ";"], default: "," }
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/export/charges:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [export]
+      operationId: exportCharges
+      summary: Charging sessions as CSV (UTF-8 with a byte order mark, metric units)
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone for the local time columns. Defaults to UTC.
+          schema: { type: string, default: UTC }
+        - name: sep
+          in: query
+          description: |
+            Column separator. With `;` numbers use a decimal comma, which is what spreadsheet apps
+            expect in locales such as Turkish or German.
+          schema: { type: string, enum: [",", ";"], default: "," }
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drives/{driveId}/gpx:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - name: driveId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [export]
+      operationId: exportDriveGpx
+      summary: One drive as a GPX 1.1 track with every recorded position
+      responses:
+        "200":
+          description: GPX file
+          content:
+            application/gpx+xml:
+              schema: { type: string }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/battery-health:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getBatteryHealth
+      summary: Estimated battery capacity and degradation over time
+      description: |
+        One point per charging session that ended at or above min_battery_level: rated range
+        / usable battery level × 100 (range of a full battery) and that range × the car's rated
+        efficiency (usable capacity). Smoothed values are a 5-session rolling median. Degradation
+        compares the median of the last 5 sessions with the best smoothed value.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatteryHealth" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/timeline:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [timeline]
+      operationId: listTimeline
+      summary: Drives, charges and parked periods in one list, newest first
+      description: |
+        A parked period runs from the end of a drive to the start of the next one (open-ended
+        while the car is parked now). Its range and battery loss are only reported when no
+        charge happened in between. With `tags` or `untagged`, parked periods are left out
+        because they cannot carry tags.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: types
+          in: query
+          description: Comma-separated filter, any of drive, charge, parked. Default all.
+          schema: { type: string, example: "drive,charge" }
+        - name: charger
+          in: query
+          description: |
+            Only charges of this kind: `ac`, or `dc` (the car reported a fast charger). Drives and
+            parked periods are not affected. Feature `charge_kind_filter`; older servers ignore it.
+          schema: { type: string, enum: [ac, dc] }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TimelinePage" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drives:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [drives]
+      operationId: listDrives
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DrivePage" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drives/{driveId}:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - { name: driveId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [drives]
+      operationId: getDrive
+      parameters:
+        - name: max_points
+          in: query
+          description: Downsample the path to at most this many points.
+          schema: { type: integer, minimum: 50, maximum: 5000, default: 1000 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DriveDetail" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charges:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [charges]
+      operationId: listCharges
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChargePage" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charges/{chargeId}:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - { name: chargeId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [charges]
+      operationId: getCharge
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChargeDetail" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/stats/summary:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getStatsSummary
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatsSummary" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/stats/daily:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getStatsDaily
+      summary: Per-day (or per-month) driving and charging totals, bucketed in the caller's time zone
+      description: |
+        Returns one item per calendar day in [from, to), including days without activity.
+        The range defaults to the last 30 days and may span at most 366 days. With
+        `bucket=month` there is one item per calendar month instead, dated on the 1st (even when
+        `from` falls later in that month), and the range may span up to 3660 days.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: bucket
+          in: query
+          description: Bucket size. Default day.
+          schema: { type: string, enum: [day, month], default: day }
+        - name: tz
+          in: query
+          description: IANA time zone used to split days, e.g. Europe/Istanbul. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatsDaily" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tire-pressure:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getTirePressure
+      summary: Tire pressure history per wheel with the outside temperature
+      description: |
+        Average pressure per wheel (bar) and outside temperature per bucket in [from, to), from
+        TeslaMate's positions. Only buckets with a reading are returned, so gaps (the car asleep)
+        stay gaps. The range defaults to the last 30 days and may span at most 366 days. Buckets
+        are hours for ranges up to 8 days and local calendar days in `tz` beyond that. Announced
+        as the `tire_pressure` feature.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: tz
+          in: query
+          description: IANA time zone used to split days, e.g. Europe/Istanbul. Defaults to UTC.
+          schema: { type: string, default: UTC, example: Europe/Istanbul }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TirePressureHistory" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tags:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [tags]
+      operationId: listTags
+      summary: The car's tags with how many drives and charges carry each
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [tags]
+      operationId: createTag
+      summary: Create a tag (requires the `write` scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TagInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tag" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tags/{tagId}:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/TagId"
+    put:
+      tags: [tags]
+      operationId: updateTag
+      summary: Rename, recolor or reorder a tag (requires the `write` scope)
+      description: Fields left out keep their value.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TagUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tag" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [tags]
+      operationId: deleteTag
+      summary: Delete a tag, its links and its rules (requires the `write` scope)
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tags/{tagId}/summary:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/TagId"
+    get:
+      tags: [tags]
+      operationId: getTagSummary
+      summary: Totals of the drives and charges that carry a tag
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagSummary" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tags/{tagId}/apply:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/TagId"
+    post:
+      tags: [tags]
+      operationId: applyTag
+      summary: Put a tag on every finished drive and/or charge that started in a range (requires the `write` scope)
+      description: Records that already carry the tag are left as they are. Runs once; later records are not tagged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TagApply" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagApplyResult" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tag-rules:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [tags]
+      operationId: listTagRules
+      summary: Place rules that tag new drives and charges
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagRuleList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [tags]
+      operationId: createTagRule
+      summary: Create a place rule (requires the `write` scope)
+      description: |
+        A rule tags each finished record once, when the server first sees it after the rule
+        exists; removing that tag by hand is final. `apply_to_past` also tags matching records
+        that finished before the rule was created.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TagRuleInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagRule" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/tag-rules/{ruleId}:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - { name: ruleId, in: path, required: true, schema: { type: integer, format: int32 } }
+    put:
+      tags: [tags]
+      operationId: updateTagRule
+      summary: Turn a rule on or off (requires the `write` scope)
+      description: A rule turned back on tags only records that finish from then on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TagRuleUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagRule" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [tags]
+      operationId: deleteTagRule
+      summary: Delete a rule; tags it already put on records stay (requires the `write` scope)
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/items/{kind}/{itemId}/tags:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/ItemKind"
+      - $ref: "#/components/parameters/ItemId"
+    put:
+      tags: [tags]
+      operationId: setItemTags
+      summary: Replace the tags of a drive or charge (requires the `write` scope)
+      description: Idempotent. Tags that stay keep how they were added (by hand or by a rule).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemTagsInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemAnnotations" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/items/{kind}/{itemId}/note:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/ItemKind"
+      - $ref: "#/components/parameters/ItemId"
+    put:
+      tags: [tags]
+      operationId: setItemNote
+      summary: Set or clear the note of a drive or charge (requires the `write` scope)
+      description: An empty or null note removes it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemNoteInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemAnnotations" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/accel-runs:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [accel]
+      operationId: listAccelRuns
+      summary: The car's timed acceleration runs, newest first (feature `accel_runs`)
+      description: |
+        Each run carries the phone's measurement and, when TeslaMate recorded the car's own speed
+        around it, the time found from that data (`car_elapsed_ms`). The car's time is worked out on
+        every read, so it can appear a few seconds after the run is saved. `curve` is left out here.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccelRunList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [accel]
+      operationId: createAccelRun
+      summary: Save a timed acceleration run measured by the app (requires the `write` scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccelRunInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccelRun" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/accel-runs/live:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [accel]
+      operationId: getAccelLive
+      summary: The live 0-100 timer's state (feature `accel_live`)
+      description: |
+        The server times runs itself from TeslaMate's MQTT speed messages, stamped when they
+        arrive, so neither the phone's sensors nor its network delay take part. Changes are also
+        sent on `GET /v1/cars/{carId}/live` as `accel` events with the same body.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccelLive" }
+        "501": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [accel]
+      operationId: armAccelRun
+      summary: Arm the timer while the car stands still (requires the `write` scope)
+      description: |
+        The time starts when the car moves and stops at `target_kmh`; the run is then saved like
+        the others. Arming again replaces an armed or finished timer. `409` while the car moves,
+        `501` when MQTT is off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccelArmInput" }
+      responses:
+        "200":
+          description: Armed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccelLive" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "501": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [accel]
+      operationId: cancelAccelRun
+      summary: Disarm the timer or clear its last result (requires the `write` scope)
+      responses:
+        "204": { description: Cancelled }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/accel-runs/{runId}:
+    parameters:
+      - $ref: "#/components/parameters/CarId"
+      - $ref: "#/components/parameters/AccelRunId"
+    get:
+      tags: [accel]
+      operationId: getAccelRun
+      summary: One acceleration run with its speed curve
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccelRun" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [accel]
+      operationId: deleteAccelRun
+      summary: Delete an acceleration run (requires the `write` scope)
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications:
+    get:
+      tags: [notifications]
+      operationId: getNotificationSettings
+      summary: Notification settings, event types and channel kinds (feature `notify_channels` or `encrypted_push`)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationSettings" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      tags: [notifications]
+      operationId: updateNotificationSettings
+      summary: Change notification settings (requires the `write` scope)
+      description: Fields left out keep their value. `events` changes only the types it lists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationSettingsUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationSettings" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/cars/{carId}:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [notifications]
+      operationId: getNotificationCarSettings
+      summary: The settings that apply to one car (feature `notify_per_car`)
+      description: |
+        Lists the per-car types and thresholds with the values that apply to the car: its
+        own when `custom` is true, otherwise the general settings of `GET /v1/notifications`.
+        Server-wide types (releases, database, MQTT, keys, channels) are not listed: they always
+        follow the general settings.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationCarSettings" }
+        default: { $ref: "#/components/responses/Problem" }
+    put:
+      tags: [notifications]
+      operationId: updateNotificationCarSettings
+      summary: Change one car's own settings (requires the `write` scope)
+      description: |
+        The first change gives the car settings of its own, copied from the general settings,
+        then applies the change; from then on changes to the general settings no longer reach the
+        car. Fields left out keep their value; `events` changes only the types it lists. Unknown
+        and server-wide types and thresholds are ignored; a value outside its range is rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationCarSettingsUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationCarSettings" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [notifications]
+      operationId: resetNotificationCarSettings
+      summary: Drop one car's own settings, so it follows the general settings again (requires the `write` scope)
+      responses:
+        "204": { description: Reset (also when the car had none) }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/channels:
+    get:
+      tags: [notifications]
+      operationId: listNotificationChannels
+      summary: Direct channels (feature `notify_channels`)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationChannelList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [notifications]
+      operationId: createNotificationChannel
+      summary: Add a direct channel (requires the `write` scope)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationChannelInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationChannel" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/channels/{channelId}:
+    parameters: [{ $ref: "#/components/parameters/ChannelId" }]
+    put:
+      tags: [notifications]
+      operationId: updateNotificationChannel
+      summary: Change a direct channel (requires the `write` scope)
+      description: |
+        Fields left out keep their value. In `config`, a secret left out or empty keeps its stored
+        value; list it in `clear_secrets` to remove an optional secret.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationChannelUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationChannel" }
+        default: { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [notifications]
+      operationId: deleteNotificationChannel
+      summary: Remove a direct channel (requires the `write` scope)
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/channels/{channelId}/test:
+    parameters: [{ $ref: "#/components/parameters/ChannelId" }]
+    post:
+      tags: [notifications]
+      operationId: testNotificationChannel
+      summary: Send a test message to a channel (requires the `write` scope)
+      responses:
+        "200":
+          description: The attempt was made; `ok` says whether the service accepted it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationTestResult" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/channels/test:
+    post:
+      tags: [notifications]
+      operationId: testNotificationChannelDraft
+      summary: Send a test message with unsaved channel settings (feature `notify_channel_draft_test`; requires the `write` scope)
+      description: |
+        Tries `kind` and `config` as they are in the form, before anything is saved, so an app can
+        save a channel only after the service accepted a test. Nothing is stored: not the
+        settings, not the result. With `channel_id`, secrets left empty in `config` come from that
+        saved channel, the same way an update keeps them.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationChannelTestInput" }
+      responses:
+        "200":
+          description: The attempt was made; `ok` says whether the service accepted it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationTestResult" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/devices:
+    get:
+      tags: [notifications]
+      operationId: listNotificationDevices
+      summary: Phones paired for relay notifications (feature `encrypted_push`)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationDeviceList" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [notifications]
+      operationId: registerNotificationDevice
+      summary: Pair a phone for end-to-end encrypted relay notifications (requires the `write` scope)
+      description: |
+        The app registers at the relay first (it gets a `device_handle`), then sends the handle and
+        the public half of the X25519 key it generated to this endpoint. The key never passes
+        through the relay. The answer carries a short-lived `link_token` the app hands to the relay
+        to link the device to this server. Registering the same handle again replaces its key.
+        Answers 409 `relay-disabled` when relay notifications are turned off on this server.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationDeviceInput" }
+      responses:
+        "201":
+          description: Paired
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationDeviceRegistration" }
+        "409": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/devices/{deviceHandle}:
+    parameters: [{ $ref: "#/components/parameters/DeviceHandle" }]
+    delete:
+      tags: [notifications]
+      operationId: deleteNotificationDevice
+      summary: Unpair a phone (requires the `write` scope)
+      responses:
+        "204": { description: Deleted }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/notifications/devices/{deviceHandle}/test:
+    parameters: [{ $ref: "#/components/parameters/DeviceHandle" }]
+    post:
+      tags: [notifications]
+      operationId: testNotificationDevice
+      summary: Send an encrypted test push to a paired phone (requires the `write` scope)
+      responses:
+        "200":
+          description: The attempt was made; `status` is the relay's result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationTestResult" }
+        default: { $ref: "#/components/responses/Problem" }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: "tsm_<key>"
+
+  parameters:
+    CarId:
+      name: carId
+      in: path
+      required: true
+      schema: { type: integer, format: int32, minimum: 1 }
+    From:
+      name: from
+      in: query
+      description: |
+        Inclusive lower bound on the start time. RFC 3339 with an offset (`Z` or `+03:00`);
+        must fall between 1970 and 2100 and be before `to`. Encode `+` as `%2B` in URLs.
+      schema: { type: string, format: date-time, example: "2026-11-01T00:00:00+03:00" }
+    To:
+      name: to
+      in: query
+      description: Exclusive upper bound on the start time. Same format and limits as `from`.
+      schema: { type: string, format: date-time, example: "2026-12-01T00:00:00+03:00" }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    TagsFilter:
+      name: tags
+      in: query
+      description: Comma-separated tag ids; keeps records that carry any of them.
+      schema: { type: string, example: "3,7" }
+    Untagged:
+      name: untagged
+      in: query
+      description: Keep only records without tags. Combined with `tags`, records match either.
+      schema: { type: boolean }
+    AccelRunId:
+      name: runId
+      in: path
+      required: true
+      schema: { type: integer, format: int32 }
+    TagId:
+      name: tagId
+      in: path
+      required: true
+      schema: { type: integer, format: int32 }
+    ItemKind:
+      name: kind
+      in: path
+      required: true
+      description: Record kind. More kinds may be added later.
+      schema: { type: string, enum: [drive, charge] }
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+
+    ChannelId:
+      name: channelId
+      in: path
+      required: true
+      schema: { type: integer, format: int32 }
+    DeviceHandle:
+      name: deviceHandle
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    TagRef:
+      type: object
+      required: [id, name, color]
+      properties:
+        id: { type: integer, format: int32 }
+        name: { type: string }
+        color: { type: string, example: "#34C759" }
+        source: { type: string, enum: [manual, rule], description: How the tag was put on this record. }
+
+    Tag:
+      type: object
+      required: [id, name, color, sort, drives, charges]
+      properties:
+        id: { type: integer, format: int32 }
+        name: { type: string }
+        color: { type: string, example: "#34C759" }
+        sort: { type: integer }
+        drives: { type: integer, description: Finished drives carrying the tag }
+        charges: { type: integer, description: Finished charges carrying the tag }
+
+    TagList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Tag" }
+
+    TagInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$", description: "Default #8E8E93" }
+        sort: { type: integer }
+
+    TagUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        sort: { type: integer }
+
+    TagSummary:
+      type: object
+      required: [tag, drives, distance_km, driving_minutes, charges, energy_added_kwh]
+      properties:
+        tag: { $ref: "#/components/schemas/TagRef" }
+        drives: { type: integer }
+        distance_km: { type: number }
+        driving_minutes: { type: integer }
+        energy_used_kwh: { type: number, nullable: true, description: Estimated like on drives; null without any estimate. }
+        charges: { type: integer }
+        energy_added_kwh: { type: number }
+        cost: { type: number, nullable: true, description: Sum of charges with a recorded cost; null when none has one. }
+        first_date: { type: string, format: date-time, nullable: true }
+        last_date: { type: string, format: date-time, nullable: true }
+
+    TagApply:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date-time, description: Inclusive lower bound on the start time }
+        to: { type: string, format: date-time, description: Exclusive upper bound on the start time }
+        kinds:
+          type: array
+          description: Default both.
+          items: { type: string, enum: [drive, charge] }
+
+    TagApplyResult:
+      type: object
+      required: [tagged]
+      properties:
+        tagged: { type: integer, description: Records that got the tag now }
+
+    TagRule:
+      type: object
+      required: [id, tag_id, kind, match, enabled]
+      properties:
+        id: { type: integer, format: int32 }
+        tag_id: { type: integer, format: int32 }
+        kind: { type: string, description: "Record kind: drive or charge (open list)" }
+        match: { type: string, description: "drive: start or end; charge: location (open list)" }
+        geofence_id: { type: integer, nullable: true }
+        address_id: { type: integer, nullable: true }
+        place_label: { type: string, nullable: true }
+        enabled: { type: boolean }
+
+    TagRuleList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TagRule" }
+
+    TagRuleInput:
+      type: object
+      required: [tag_id, kind, match]
+      description: Exactly one of geofence_id and address_id.
+      properties:
+        tag_id: { type: integer, format: int32 }
+        kind: { type: string, enum: [drive, charge] }
+        match: { type: string, enum: [start, end, location] }
+        geofence_id: { type: integer }
+        address_id: { type: integer }
+        enabled: { type: boolean, default: true }
+        apply_to_past: { type: boolean, default: false }
+
+    TagRuleUpdate:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+
+    ItemTagsInput:
+      type: object
+      required: [tag_ids]
+      properties:
+        tag_ids:
+          type: array
+          items: { type: integer, format: int32 }
+
+    AccelSplit:
+      type: object
+      required: [kmh, ms]
+      properties:
+        kmh: { type: number, format: double, description: Speed reached }
+        ms: { type: integer, format: int32, description: Time from the launch to that speed }
+
+    AccelPoint:
+      type: object
+      required: [ms, kmh]
+      properties:
+        ms: { type: integer, format: int32, description: Time from the launch }
+        kmh: { type: number, format: double }
+
+    AccelRunInput:
+      type: object
+      required: [started_at, target_kmh, elapsed_ms]
+      properties:
+        started_at: { type: string, format: date-time, description: The moment the car started to move. }
+        target_kmh: { type: number, format: double, description: "Speed the run timed to, 100 for 0-100 km/h (96.56 for 0-60 mph)." }
+        elapsed_ms: { type: integer, format: int32, minimum: 500, maximum: 60000 }
+        distance_m: { type: number, format: double, minimum: 0, description: Distance covered until the target speed. }
+        peak_accel_g: { type: number, format: double, minimum: 0 }
+        method:
+          type: string
+          maxLength: 20
+          description: "How the app measured, open list: `imu_gps` (motion sensors corrected by GPS), `gps`, `imu`. Default `imu_gps`."
+        splits:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/AccelSplit" }
+        curve:
+          type: array
+          maxItems: 1000
+          description: Speed over time from the launch, for a chart.
+          items: { $ref: "#/components/schemas/AccelPoint" }
+
+    AccelRun:
+      type: object
+      required: [id, started_at, target_kmh, elapsed_ms, method]
+      properties:
+        id: { type: integer, format: int32 }
+        started_at: { type: string, format: date-time }
+        target_kmh: { type: number, format: double }
+        elapsed_ms: { type: integer, format: int32 }
+        distance_m: { type: number, format: double }
+        peak_accel_g: { type: number, format: double }
+        method: { type: string, description: Open list; see `AccelRunInput.method`. }
+        splits:
+          type: array
+          items: { $ref: "#/components/schemas/AccelSplit" }
+        curve:
+          type: array
+          description: Only on `GET /v1/cars/{carId}/accel-runs/{runId}` and the create response.
+          items: { $ref: "#/components/schemas/AccelPoint" }
+        car_elapsed_ms:
+          type: integer
+          format: int32
+          description: |
+            The same run timed from the car's own speed as TeslaMate recorded it (whole km/h about
+            once a second, interpolated), for comparison. Missing when TeslaMate has no data for it.
+        car_samples:
+          type: integer
+          description: How many TeslaMate speed readings `car_elapsed_ms` is based on.
+
+    AccelArmInput:
+      type: object
+      required: [target_kmh]
+      properties:
+        target_kmh: { type: number, format: double, description: "100 for 0-100 km/h, 96.56 for 0-60 mph." }
+
+    AccelLive:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          description: "Open list: `idle`, `armed` (waiting for the car to move), `running`, `done`, `aborted`."
+        target_kmh: { type: number, format: double }
+        armed_at: { type: string, format: date-time }
+        started_at:
+          type: string
+          format: date-time
+          description: While running, the first moving reading; when done, the interpolated start.
+        speed_kmh: { type: integer, description: Latest speed reading. }
+        elapsed_ms: { type: integer, format: int32, description: The run's time when done. }
+        reason:
+          type: string
+          description: |
+            Open list. When aborted: `lifted` (slowed down before the target), `timeout`, `stopped`
+            (shifted to park), `no_data` (the readings did not show a run). When done:
+            `save_failed` if the run could not be saved.
+        run:
+          $ref: "#/components/schemas/AccelRun"
+
+    AccelRunList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AccelRun" }
+
+    ItemNoteInput:
+      type: object
+      properties:
+        note: { type: string, nullable: true, maxLength: 1000 }
+
+    ItemAnnotations:
+      type: object
+      required: [tags]
+      properties:
+        tags:
+          type: array
+          items: { $ref: "#/components/schemas/TagRef" }
+        note: { type: string, nullable: true }
+
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, example: "https://tesymate.app/problems/not-found" }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+
+    Health:
+      type: object
+      required: [status, database, mqtt]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        database: { type: string, enum: [ok, down] }
+        mqtt: { type: string, enum: [ok, down, disabled] }
+
+    ServerInfo:
+      type: object
+      required: [version, api_version, teslamate, features]
+      properties:
+        version: { type: string, example: "0.1.0" }
+        api_version: { type: string, example: "1" }
+        build:
+          $ref: "#/components/schemas/ServerBuild"
+        update:
+          $ref: "#/components/schemas/ReleaseStatus"
+        teslamate:
+          type: object
+          required: [schema_version, compatibility]
+          properties:
+            schema_version: { type: integer, format: int64, description: Latest applied TeslaMate migration. }
+            compatibility: { type: string, enum: [supported, untested_newer, unsupported_older] }
+            version:
+              type: string
+              example: "4.1.0"
+              description: |
+                TeslaMate does not store its version, so it is derived from `schema_version`: the
+                first known release that shipped this migration. Missing when the migration is
+                not in this server's release table.
+            version_max:
+              type: string
+              example: "4.3.0"
+              description: |
+                Last known release with the same database schema. When present, the installed
+                TeslaMate is somewhere from `version` to `version_max`. Missing when only one
+                release is known for this schema.
+            min_version:
+              type: string
+              example: "2.1.0"
+              description: Oldest TeslaMate release this server supports.
+            update_required:
+              type: boolean
+              description: TeslaMate is older than `min_version` (`compatibility` is `unsupported_older`).
+            update:
+              $ref: "#/components/schemas/ReleaseStatus"
+        database:
+          type: object
+          description: The TeslaMate PostgreSQL database.
+          properties:
+            postgres_version: { type: string, example: "17.5" }
+            size_bytes: { type: integer, format: int64, example: 734003200 }
+        update_check:
+          type: object
+          required: [enabled]
+          description: |
+            The server looks up the latest releases on GitHub about twice a day (cached; set
+            `DISABLE_UPDATE_CHECK=true` to turn it off). `update` objects are missing until a
+            lookup has succeeded.
+          properties:
+            enabled: { type: boolean }
+            checked_at: { type: string, format: date-time, description: Last successful lookup. }
+        features:
+          type: array
+          description: |
+            Capabilities of this server. Open list: clients ignore values they do not know, and
+            hide features whose value is missing. Known values: `stats`, `live` (MQTT is on),
+            `commands`, `tags` (tags, notes and rules on drives and charges), `versions`
+            (`build`, `update`, `database`, `update_check` and the TeslaMate version fields),
+            `tire_pressure` (`GET /v1/cars/{carId}/tire-pressure` and `CarState.tpms_updated_at`),
+            `data_status` (`CarState.data_status`: warns when TeslaMate stopped recording data),
+            `charge_kind_filter` (`charger=ac|dc` on `GET /v1/cars/{carId}/timeline`),
+            `drive_analytics` (`GET /v1/cars/{carId}/drive-analytics`), `drive_map`
+            (`GET /v1/cars/{carId}/drive-map`), `charge_analytics`
+            (`GET /v1/cars/{carId}/charge-analytics`), `charge_map` (`GET /v1/cars/{carId}/charge-map`),
+            `parked_analytics` (`GET /v1/cars/{carId}/parked-analytics`), `parked_map`
+            (`GET /v1/cars/{carId}/parked-map`), `notifications` (`/v1/notifications` settings and
+            the event engine), `notify_channels` (direct channels: ntfy, Telegram, Pushover,
+            webhook, Discord, Slack; the kinds are listed in `channel_kinds`), `notify_channel_draft_test` (`POST /v1/notifications/channels/test`: test
+            unsaved channel settings), `notify_channels_all_events` (channels get every type switched on in the
+            settings; channel `events` is always empty and ignored), `notify_charge_details` (charge-end messages
+            carry the charging process: `charge_id`, start and end, duration, energy, efficiency), `notify_params_schema` (`param_defs` in `GET /v1/notifications`: threshold
+            definitions), `encrypted_push` (pairing phones for end-to-end encrypted relay
+            notifications; missing when the owner turned the relay off), `year_review_story`
+            (the story fields of `GET /v1/cars/{carId}/year-review`: `daily_km`,
+            `monthly_wh_per_km`, `monthly_parked_km`, charging split, records and top places), `accel_runs`
+            (`/v1/cars/{carId}/accel-runs`: timed 0-100 km/h runs), `accel_live` (the server times
+            runs from MQTT: `/v1/cars/{carId}/accel-runs/live` and `accel` events on the live
+            stream; needs MQTT), `notify_languages` (`languages` in `GET /v1/notifications`: the
+            message languages this server writes, beyond `en` and `tr`), `notify_per_car`
+            (`/v1/notifications/cars/{carId}`: a car's own on/off choices and thresholds, and
+            `custom_cars` and `per_car` in `GET /v1/notifications`).
+          items: { type: string, example: tags }
+
+    DataStatus:
+      type: object
+      description: |
+        Whether TeslaMate is still recording data for the car (feature `data_status`; older
+        servers omit it). A car that sleeps while TeslaMate keeps running is not stale, however
+        long it sleeps. The rule is described in docs/api.md, "Data status".
+      required: [stale, threshold_hours]
+      properties:
+        stale:
+          type: boolean
+          description: TeslaMate recorded no data for the car for longer than `threshold_hours`, and the car sleeping does not explain it.
+        reason:
+          type: string
+          nullable: true
+          description: |
+            Likely cause when `stale` is true, null otherwise. Open list: clients treat values they
+            do not know like `unknown`. Known values: `teslamate_signed_out` (no Tesla tokens in
+            TeslaMate), `tesla_auth_failed` (TeslaMate runs but cannot renew its Tesla token),
+            `teslamate_not_running` (TeslaMate stopped publishing and refreshing its token),
+            `teslamate_unhealthy` (TeslaMate reports Tesla API errors), `car_offline` (the car
+            has no connection), `unknown`.
+          example: teslamate_not_running
+        since:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the gap likely began (the newest sign of data or of a working TeslaMate). Null when not stale.
+        last_data_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Newest position or state change TeslaMate recorded for the car.
+        teslamate_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Newest sign that TeslaMate is running (a live MQTT message or a token refresh); null when unknown.
+        threshold_hours:
+          type: integer
+          description: Hours without data before the status turns stale (server setting `DATA_STALE_HOURS`, default 24).
+          example: 24
+
+    ServerBuild:
+      type: object
+      properties:
+        commit: { type: string, example: "6c87604" }
+        date: { type: string, format: date-time }
+        go_version: { type: string, example: "go1.26.0" }
+
+    ReleaseStatus:
+      type: object
+      required: [latest, update_available]
+      description: Latest release on GitHub compared with the installed version.
+      properties:
+        latest: { type: string, example: "4.5.0" }
+        update_available: { type: boolean }
+        url: { type: string, format: uri, description: Release notes. }
+        published_at: { type: string, format: date-time }
+
+    ApiKeyInfo:
+      type: object
+      required: [id, name, scopes, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        scopes:
+          type: array
+          items: { $ref: "#/components/schemas/Scope" }
+        created_at: { type: string, format: date-time }
+        last_used_at: { type: string, format: date-time, nullable: true }
+
+    Scope:
+      type: string
+      description: |
+        Open list: clients ignore values they do not know. Known values: `read`, `live`,
+        `commands`, `write` (tags, notes and rules).
+      example: read
+
+    Settings:
+      type: object
+      required: [unit_of_length, unit_of_temperature, unit_of_pressure, preferred_range]
+      properties:
+        unit_of_length: { type: string, enum: [km, mi] }
+        unit_of_temperature: { type: string, enum: [C, F] }
+        unit_of_pressure: { type: string, enum: [bar, psi] }
+        preferred_range: { type: string, enum: [ideal, rated] }
+        language: { type: string, nullable: true }
+
+    Car:
+      type: object
+      required: [id, vin]
+      properties:
+        id: { type: integer, format: int32 }
+        name: { type: string, nullable: true }
+        vin: { type: string }
+        model: { type: string, nullable: true }
+        marketing_name: { type: string, nullable: true }
+        trim_badging: { type: string, nullable: true }
+        exterior_color: { type: string, nullable: true }
+        wheel_type: { type: string, nullable: true }
+        efficiency_kwh_per_km: { type: number, format: double, nullable: true }
+
+    Location:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+
+    Place:
+      type: object
+      properties:
+        label: { type: string, nullable: true, description: Geofence name, else a short address. }
+        geofence_id: { type: integer, nullable: true }
+        address_id: { type: integer, nullable: true }
+
+    CarState:
+      type: object
+      required: [car_id, source, updated_at]
+      properties:
+        car_id: { type: integer, format: int32 }
+        source: { type: string, enum: [mqtt, database] }
+        updated_at: { type: string, format: date-time }
+        state: { type: string, nullable: true, example: asleep, description: "online, asleep, offline, charging, driving, updating, suspended" }
+        since: { type: string, format: date-time, nullable: true }
+        parked_since:
+          type: string
+          format: date-time
+          nullable: true
+          description: End of the last finished drive, from the database. Unlike `since`, it does not reset when the car falls asleep or goes offline.
+        parked_address:
+          type: string
+          nullable: true
+          description: >-
+            Short address where the last finished drive ended (TeslaMate's reverse-geocoded
+            address), from the database like `parked_since`; null when that drive ended inside a
+            geofence (`geofence` names it then). It matches the car's position only while the car
+            is parked. Feature `parked_address`; older servers omit it.
+        healthy: { type: boolean, nullable: true }
+        battery_level: { type: integer, nullable: true }
+        usable_battery_level: { type: integer, nullable: true }
+        rated_range_km: { type: number, nullable: true }
+        est_range_km: { type: number, nullable: true }
+        ideal_range_km: { type: number, nullable: true }
+        charge_limit_soc: { type: integer, nullable: true }
+        plugged_in: { type: boolean, nullable: true }
+        charging_state: { type: string, nullable: true }
+        charger_power_kw: { type: number, nullable: true }
+        charge_energy_added_kwh: { type: number, nullable: true }
+        time_to_full_charge_h: { type: number, nullable: true }
+        location: { allOf: [{ $ref: "#/components/schemas/Location" }], nullable: true }
+        geofence: { type: string, nullable: true }
+        heading: { type: integer, nullable: true }
+        speed_kmh: { type: integer, nullable: true }
+        power_kw: { type: number, nullable: true }
+        shift_state: { type: string, nullable: true }
+        odometer_km: { type: number, nullable: true }
+        locked: { type: boolean, nullable: true }
+        sentry_mode: { type: boolean, nullable: true }
+        doors_open: { type: boolean, nullable: true }
+        windows_open: { type: boolean, nullable: true }
+        trunk_open: { type: boolean, nullable: true }
+        frunk_open: { type: boolean, nullable: true }
+        is_climate_on: { type: boolean, nullable: true }
+        inside_temp_c: { type: number, nullable: true }
+        outside_temp_c: { type: number, nullable: true }
+        tpms_bar:
+          type: object
+          nullable: true
+          properties:
+            fl: { type: number, nullable: true }
+            fr: { type: number, nullable: true }
+            rl: { type: number, nullable: true }
+            rr: { type: number, nullable: true }
+        tpms_updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: |
+            When the car last reported the tire pressures in `tpms_bar` (TeslaMate stores them only
+            while the car is awake). Added after the first release: older servers omit it.
+        data_status:
+          $ref: "#/components/schemas/DataStatus"
+        software_version: { type: string, nullable: true }
+        update_available: { type: boolean, nullable: true }
+        update_version: { type: string, nullable: true }
+        update_download_percent: { type: integer, nullable: true }
+        update_install_percent: { type: integer, nullable: true }
+        is_user_present: { type: boolean, nullable: true }
+        is_preconditioning: { type: boolean, nullable: true }
+        elevation_m: { type: integer, nullable: true }
+        charger_voltage_v: { type: integer, nullable: true }
+        charger_current_a: { type: integer, nullable: true }
+        charger_phases: { type: integer, nullable: true, description: "1–3 for AC; null or 0 for DC fast charging" }
+        charge_current_request_a: { type: integer, nullable: true }
+        charge_current_request_max_a: { type: integer, nullable: true }
+        charge_port_door_open: { type: boolean, nullable: true }
+        scheduled_charging_start_time: { type: string, format: date-time, nullable: true }
+        doors: { allOf: [{ $ref: "#/components/schemas/Openings" }], nullable: true }
+        windows: { allOf: [{ $ref: "#/components/schemas/Openings" }], nullable: true }
+        tpms_soft_warning:
+          type: object
+          nullable: true
+          properties:
+            fl: { type: boolean, nullable: true }
+            fr: { type: boolean, nullable: true }
+            rl: { type: boolean, nullable: true }
+            rr: { type: boolean, nullable: true }
+        active_route: { allOf: [{ $ref: "#/components/schemas/ActiveRoute" }], nullable: true }
+        session:
+          allOf: [{ $ref: "#/components/schemas/LiveSession" }]
+          nullable: true
+          description: Current drive or charge, only in the live stream (MQTT); null when parked and not charging.
+
+    Openings:
+      type: object
+      description: Per door or window state; true means open.
+      properties:
+        driver_front: { type: boolean, nullable: true }
+        driver_rear: { type: boolean, nullable: true }
+        passenger_front: { type: boolean, nullable: true }
+        passenger_rear: { type: boolean, nullable: true }
+
+    ActiveRoute:
+      type: object
+      description: Navigation destination set in the car.
+      required: [destination]
+      properties:
+        destination: { type: string }
+        minutes_to_arrival: { type: number, nullable: true }
+        distance_to_arrival_km: { type: number, nullable: true }
+        energy_at_arrival_percent: { type: number, nullable: true, description: Estimated battery level at arrival }
+        traffic_delay_min: { type: number, nullable: true }
+        location: { allOf: [{ $ref: "#/components/schemas/Location" }], nullable: true }
+
+    LiveSession:
+      type: object
+      required: [type, started_at, samples]
+      properties:
+        type: { type: string, enum: [drive, charge] }
+        started_at: { type: string, format: date-time }
+        samples:
+          type: array
+          description: At most one sample per second; long sessions are thinned out evenly.
+          items: { $ref: "#/components/schemas/LiveSample" }
+
+    LiveSample:
+      type: object
+      required: [t]
+      description: Drive samples carry position and motion; charge samples carry charger values.
+      properties:
+        t: { type: string, format: date-time }
+        lat: { type: number, format: double }
+        lng: { type: number, format: double }
+        speed_kmh: { type: integer }
+        power_kw: { type: number }
+        elevation_m: { type: integer }
+        battery_level: { type: integer }
+        rated_range_km: { type: number }
+        charger_power_kw: { type: number }
+        charger_voltage_v: { type: integer }
+        charger_current_a: { type: integer }
+        charge_energy_added_kwh: { type: number }
+
+    DriveAnalytics:
+      type: object
+      required: [tz, bucket, totals, cost_basis, buckets, by_speed, by_temperature]
+      properties:
+        tz: { type: string }
+        bucket: { type: string, enum: [day, week, month] }
+        totals: { $ref: "#/components/schemas/DriveAnalyticsTotals" }
+        cost_basis: { $ref: "#/components/schemas/DriveCostBasis" }
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/DriveAnalyticsPeriod" }
+        by_speed:
+          type: array
+          description: Consumption by the drive's average speed, 10 km/h bands, open-ended from 120.
+          items: { $ref: "#/components/schemas/EfficiencyBand" }
+        by_temperature:
+          type: array
+          description: Consumption by the drive's average outside temperature, 5 °C bands.
+          items: { $ref: "#/components/schemas/EfficiencyBand" }
+
+    DriveAnalyticsTotals:
+      type: object
+      required: [drives, distance_km, duration_min]
+      properties:
+        drives: { type: integer }
+        distance_km: { type: number }
+        duration_min: { type: integer }
+        energy_used_kwh: { type: number, nullable: true }
+        wh_per_km: { type: number, nullable: true }
+        avg_speed_kmh: { type: number, nullable: true }
+        max_speed_kmh: { type: integer, nullable: true }
+        cost: { type: number, nullable: true, description: Estimated electricity cost, in the charges' currency }
+        cost_per_km: { type: number, nullable: true }
+
+    DriveAnalyticsPeriod:
+      type: object
+      required: [date, drives, distance_km, duration_min]
+      properties:
+        date: { type: string, format: date, example: "2026-11-01", description: First day of the bucket in the requested time zone }
+        drives: { type: integer }
+        distance_km: { type: number }
+        duration_min: { type: integer }
+        energy_used_kwh: { type: number, nullable: true }
+        wh_per_km: { type: number, nullable: true }
+        avg_speed_kmh: { type: number, nullable: true }
+        max_speed_kmh: { type: integer, nullable: true }
+        cost: { type: number, nullable: true }
+
+    DriveCostBasis:
+      type: object
+      required: [costed_charges]
+      properties:
+        price_per_kwh: { type: number, nullable: true, description: Cost per kWh added, null without any charge with a cost }
+        source: { type: string, nullable: true, enum: [range, all_time], description: "Open list: clients treat unknown values like all_time" }
+        costed_charges: { type: integer, description: Charges with a cost behind the price }
+
+    DriveMap:
+      type: object
+      required: [drives, truncated]
+      properties:
+        drives:
+          type: array
+          items: { $ref: "#/components/schemas/DriveRoute" }
+        truncated: { type: boolean, description: More drives matched than `limit` }
+        pending:
+          type: integer
+          description: |
+            Drives whose route is still being prepared and comes back empty; ask again shortly.
+            Only non-zero right after an install or with a very large uncached range.
+
+    DriveRoute:
+      type: object
+      required: [id, start_date, polyline]
+      properties:
+        id: { type: integer, format: int64 }
+        start_date: { type: string, format: date-time }
+        distance_km: { type: number, nullable: true }
+        start: { $ref: "#/components/schemas/Place" }
+        end: { $ref: "#/components/schemas/Place" }
+        start_lat: { type: number, nullable: true }
+        start_lng: { type: number, nullable: true }
+        end_lat: { type: number, nullable: true }
+        end_lng: { type: number, nullable: true }
+        polyline: { type: string, description: "Google encoded polyline, precision 5; empty without positions" }
+
+    ChargeAnalytics:
+      type: object
+      required: [tz, bucket, totals, buckets]
+      properties:
+        tz: { type: string }
+        bucket: { type: string, enum: [day, week, month] }
+        totals: { $ref: "#/components/schemas/ChargeAnalyticsTotals" }
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/ChargeAnalyticsPeriod" }
+
+    ChargeAnalyticsTotals:
+      type: object
+      required: [charges, dc_charges, energy_added_kwh, dc_energy_added_kwh, range_added_km, duration_min, costed_charges]
+      properties:
+        charges: { type: integer }
+        dc_charges: { type: integer, description: Of `charges`, the DC ones }
+        energy_added_kwh: { type: number }
+        dc_energy_added_kwh: { type: number, description: Of `energy_added_kwh`, added on DC }
+        energy_used_kwh: { type: number, nullable: true, description: Energy drawn by the charger, null when never measured }
+        range_added_km: { type: number }
+        duration_min: { type: integer }
+        efficiency: { type: number, nullable: true, description: "Energy added / energy used, 0–1" }
+        cost: { type: number, nullable: true, description: Sum of the charges' costs, null when none has one }
+        cost_per_kwh: { type: number, nullable: true, description: Cost / energy added of the charges with a cost }
+        costed_charges: { type: integer, description: Charges with a cost }
+
+    ChargeAnalyticsPeriod:
+      type: object
+      required: [date, charges, dc_charges, energy_added_kwh, dc_energy_added_kwh, range_added_km, duration_min, costed_charges]
+      properties:
+        date: { type: string, format: date, example: "2026-11-01", description: First day of the bucket in the requested time zone }
+        charges: { type: integer }
+        dc_charges: { type: integer }
+        energy_added_kwh: { type: number }
+        dc_energy_added_kwh: { type: number }
+        energy_used_kwh: { type: number, nullable: true }
+        range_added_km: { type: number }
+        duration_min: { type: integer }
+        efficiency: { type: number, nullable: true }
+        cost: { type: number, nullable: true }
+        cost_per_kwh: { type: number, nullable: true }
+        costed_charges: { type: integer }
+
+    ChargeMap:
+      type: object
+      required: [charges, truncated]
+      properties:
+        charges:
+          type: array
+          items: { $ref: "#/components/schemas/ChargeSpot" }
+        truncated: { type: boolean, description: More charges matched than `limit` }
+
+    ChargeSpot:
+      type: object
+      required: [id, start_date, dc]
+      properties:
+        id: { type: integer, format: int64 }
+        start_date: { type: string, format: date-time }
+        place: { $ref: "#/components/schemas/Place" }
+        lat: { type: number, nullable: true }
+        lng: { type: number, nullable: true }
+        dc: { type: boolean, description: The car reported a fast charger }
+        energy_added_kwh: { type: number, nullable: true }
+        duration_min: { type: integer, nullable: true }
+        cost: { type: number, nullable: true }
+
+    ParkedAnalytics:
+      type: object
+      required: [tz, bucket, totals, cost_basis, buckets]
+      properties:
+        tz: { type: string }
+        bucket: { type: string, enum: [day, week, month] }
+        totals: { $ref: "#/components/schemas/ParkedAnalyticsTotals" }
+        cost_basis: { $ref: "#/components/schemas/DriveCostBasis" }
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/ParkedAnalyticsPeriod" }
+
+    ParkedAnalyticsTotals:
+      type: object
+      required: [parks, duration_min, measured_parks]
+      properties:
+        parks: { type: integer }
+        duration_min: { type: integer }
+        measured_parks: { type: integer, description: Parks without a charge in between, whose loss is known }
+        range_lost_km: { type: number, nullable: true }
+        energy_lost_kwh: { type: number, nullable: true }
+        cost: { type: number, nullable: true, description: Estimated cost of the energy lost }
+
+    ParkedAnalyticsPeriod:
+      type: object
+      required: [date, parks, duration_min, measured_parks]
+      properties:
+        date: { type: string, format: date, example: "2026-11-01", description: First day of the bucket in the requested time zone }
+        parks: { type: integer }
+        duration_min: { type: integer }
+        measured_parks: { type: integer }
+        range_lost_km: { type: number, nullable: true }
+        energy_lost_kwh: { type: number, nullable: true }
+        cost: { type: number, nullable: true }
+
+    ParkedMap:
+      type: object
+      required: [parks, truncated]
+      properties:
+        parks:
+          type: array
+          items: { $ref: "#/components/schemas/ParkedSpot" }
+        truncated: { type: boolean, description: More parked periods matched than `limit` }
+
+    ParkedSpot:
+      type: object
+      required: [drive_id, start_date, duration_min, charged]
+      properties:
+        drive_id: { type: integer, format: int64, description: The drive that ended where the car parked }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time, nullable: true, description: Null while still parked }
+        place: { $ref: "#/components/schemas/Place" }
+        lat: { type: number, nullable: true }
+        lng: { type: number, nullable: true }
+        duration_min: { type: integer }
+        charged: { type: boolean, description: A charge happened while parked, so no loss is measured }
+        range_lost_km: { type: number, nullable: true }
+        energy_lost_kwh: { type: number, nullable: true }
+
+    Efficiency:
+      type: object
+      required: [drives, distance_km, by_temperature, by_speed, monthly]
+      properties:
+        drives: { type: integer }
+        distance_km: { type: number }
+        wh_per_km: { type: number, nullable: true }
+        by_temperature:
+          type: array
+          items: { $ref: "#/components/schemas/EfficiencyBand" }
+        by_speed:
+          type: array
+          items: { $ref: "#/components/schemas/EfficiencyBand" }
+        monthly:
+          type: array
+          items: { $ref: "#/components/schemas/EfficiencyMonth" }
+
+    YearReview:
+      type: object
+      required: [year, available_years, drives, distance_km, driving_minutes, days_driven, charges, dc_charges, energy_added_kwh, monthly_km, places_visited]
+      properties:
+        year: { type: integer }
+        available_years: { type: array, items: { type: integer }, description: Years with at least one drive, newest first }
+        drives: { type: integer }
+        distance_km: { type: number }
+        driving_minutes: { type: integer }
+        days_driven: { type: integer }
+        energy_used_kwh: { type: number, nullable: true }
+        wh_per_km: { type: number, nullable: true }
+        charges: { type: integer }
+        dc_charges: { type: integer }
+        energy_added_kwh: { type: number }
+        cost: { type: number, nullable: true, description: Sum over charges with a cost }
+        monthly_km: { type: array, items: { type: number }, description: Twelve values, January first }
+        busiest_month: { type: integer, nullable: true, description: 1–12, by distance }
+        busiest_day: { $ref: "#/components/schemas/YearReviewDay" }
+        longest_drive: { $ref: "#/components/schemas/Drive" }
+        fastest_drive: { $ref: "#/components/schemas/Drive" }
+        places_visited: { type: integer }
+        home_place: { type: string, nullable: true, description: The most visited place }
+        favorite_place: { $ref: "#/components/schemas/YearReviewPlace" }
+        daily_km:
+          type: array
+          items: { type: number }
+          description: One value per day of the year (365 or 366), 1 January first. Feature `year_review_story`.
+        monthly_wh_per_km:
+          type: array
+          items: { type: number, nullable: true }
+          description: Twelve values, January first; null for a month without consumption data. Feature `year_review_story`.
+        monthly_parked_km:
+          type: array
+          items: { type: number }
+          description: Range lost while parked, twelve values, January first, by the start of the period. Feature `year_review_story`.
+        parked_range_lost_km: { type: number, nullable: true, description: Range lost while parked over the year. Feature `year_review_story`. }
+        parked_km_per_day: { type: number, nullable: true, description: Range lost per parked day. Feature `year_review_story`. }
+        ac_energy_kwh: { type: number, nullable: true, description: Energy added on AC. Feature `year_review_story`. }
+        dc_energy_kwh: { type: number, nullable: true, description: Energy added on DC. Feature `year_review_story`. }
+        charging_minutes: { type: integer, nullable: true, description: Time spent charging. Feature `year_review_story`. }
+        typical_charge_minute:
+          type: integer
+          nullable: true
+          description: Minute of the day (0–1439, in the requested time zone) charges usually start, a circular mean. Feature `year_review_story`.
+        coldest_drive: { $ref: "#/components/schemas/Drive" }
+        biggest_charge: { $ref: "#/components/schemas/Charge" }
+        top_places:
+          type: array
+          description: Up to five places drives ended at most often, with the distance driven to reach them. Feature `year_review_story`.
+          items: { $ref: "#/components/schemas/YearReviewDestination" }
+        top_fast_chargers:
+          type: array
+          description: Up to three places with the most DC charging sessions. Feature `year_review_story`.
+          items: { $ref: "#/components/schemas/YearReviewCharger" }
+
+    YearReviewDay:
+      type: object
+      required: [date, distance_km]
+      properties:
+        date: { type: string, format: date }
+        distance_km: { type: number }
+
+    YearReviewPlace:
+      type: object
+      required: [label, visits]
+      properties:
+        label: { type: string }
+        visits: { type: integer }
+
+    YearReviewDestination:
+      type: object
+      required: [label, arrivals, distance_km]
+      properties:
+        label: { type: string }
+        arrivals: { type: integer }
+        distance_km: { type: number, description: Distance of the drives that ended here }
+
+    YearReviewCharger:
+      type: object
+      required: [label, sessions, energy_added_kwh]
+      properties:
+        label: { type: string }
+        sessions: { type: integer }
+        energy_added_kwh: { type: number }
+        avg_minutes: { type: number, nullable: true }
+
+    SpeedStats:
+      type: object
+      required: [drives, hours, bands, fastest]
+      properties:
+        drives: { type: integer }
+        hours: { type: number, description: Driving time covered by the bands }
+        avg_speed_kmh: { type: number, nullable: true, description: Distance / driving time }
+        max_speed_kmh: { type: integer, nullable: true }
+        bands:
+          type: array
+          items: { $ref: "#/components/schemas/SpeedBand" }
+        fastest:
+          type: array
+          description: Up to five drives with the highest top speed.
+          items: { $ref: "#/components/schemas/Drive" }
+
+    SpeedBand:
+      type: object
+      required: [from, hours, percent]
+      properties:
+        from: { type: integer }
+        to: { type: integer, nullable: true, description: Exclusive; null for the open-ended last band }
+        hours: { type: number }
+        percent: { type: number }
+
+    Places:
+      type: object
+      required: [total_places, total_visits, places]
+      properties:
+        total_places: { type: integer, description: Distinct places with at least one visit }
+        total_visits: { type: integer }
+        places:
+          type: array
+          items: { $ref: "#/components/schemas/PlaceStats" }
+
+    PlaceStats:
+      type: object
+      required: [label, geofence, visits, hours, first_visit, last_visit, charges]
+      properties:
+        label: { type: string }
+        geofence: { type: boolean, description: Named by a TeslaMate geofence }
+        visits: { type: integer }
+        hours: { type: number }
+        avg_stay_minutes: { type: number, nullable: true }
+        first_visit: { type: string, format: date-time }
+        last_visit: { type: string, format: date-time }
+        charges: { type: integer }
+        energy_added_kwh: { type: number, nullable: true }
+        location: { $ref: "#/components/schemas/Location" }
+
+    SoftwareHistory:
+      type: object
+      required: [updates, update_count]
+      properties:
+        current_version: { type: string, nullable: true }
+        update_count: { type: integer, description: Installs, without the first-seen record }
+        avg_days_between: { type: number, nullable: true, description: Average days between installs }
+        avg_install_minutes: { type: number, nullable: true }
+        updates:
+          type: array
+          items: { $ref: "#/components/schemas/SoftwareUpdate" }
+
+    SoftwareUpdate:
+      type: object
+      required: [version, installed_at, first_seen]
+      properties:
+        version: { type: string }
+        installed_at: { type: string, format: date-time, description: End of the install (start when it has no end) }
+        install_minutes: { type: number, nullable: true }
+        days_on_version: { type: number, nullable: true, description: Days until the next install, or until now for the current version }
+        first_seen: { type: boolean }
+
+    ChargingStats:
+      type: object
+      required: [all, ac, dc, by_place, monthly, dc_curve]
+      properties:
+        all: { $ref: "#/components/schemas/ChargingTypeStats" }
+        ac: { $ref: "#/components/schemas/ChargingTypeStats" }
+        dc: { $ref: "#/components/schemas/ChargingTypeStats" }
+        by_place:
+          type: array
+          description: The five places with the most energy added; the rest are folded into one item with a null key.
+          items: { $ref: "#/components/schemas/ChargingPlace" }
+        monthly:
+          type: array
+          items: { $ref: "#/components/schemas/ChargingMonth" }
+        dc_curve:
+          type: array
+          items: { $ref: "#/components/schemas/DcCurvePoint" }
+
+    ChargingTypeStats:
+      type: object
+      required: [sessions, energy_added_kwh, duration_min, costed_sessions]
+      properties:
+        sessions: { type: integer }
+        energy_added_kwh: { type: number }
+        energy_share_percent: { type: number, nullable: true, description: Share of all energy added }
+        duration_min: { type: integer }
+        avg_power_kw: { type: number, nullable: true, description: Energy added / time charging }
+        efficiency_percent: { type: number, nullable: true, description: Energy added / energy drawn, sessions with both }
+        cost: { type: number, nullable: true }
+        costed_sessions: { type: integer }
+        cost_per_kwh: { type: number, nullable: true }
+        avg_start_level: { type: number, nullable: true }
+        avg_end_level: { type: number, nullable: true }
+
+    ChargingPlace:
+      type: object
+      required: [sessions, dc_sessions, energy_added_kwh]
+      properties:
+        key: { type: string, nullable: true }
+        sessions: { type: integer }
+        dc_sessions: { type: integer }
+        energy_added_kwh: { type: number }
+        cost: { type: number, nullable: true }
+
+    ChargingMonth:
+      type: object
+      required: [month, sessions, ac_kwh, dc_kwh]
+      properties:
+        month: { type: string, example: "2026-11" }
+        sessions: { type: integer }
+        ac_kwh: { type: number }
+        dc_kwh: { type: number }
+        cost: { type: number, nullable: true }
+
+    DcCurvePoint:
+      type: object
+      required: [soc, sessions, typical_kw, best_kw]
+      properties:
+        soc: { type: integer, description: Lower bound of the 5% battery-level step }
+        sessions: { type: integer }
+        typical_kw: { type: number }
+        best_kw: { type: number }
+
+    ParkedDrain:
+      type: object
+      required: [periods, hours, range_lost_km, by_place, monthly, worst]
+      properties:
+        periods: { type: integer }
+        hours: { type: number }
+        range_lost_km: { type: number }
+        energy_lost_kwh: { type: number, nullable: true }
+        km_per_day: { type: number, nullable: true }
+        kwh_per_day: { type: number, nullable: true }
+        awake_percent: { type: number, nullable: true }
+        km_per_awake_hour: { type: number, nullable: true }
+        km_per_asleep_hour: { type: number, nullable: true }
+        by_place:
+          type: array
+          description: The five places with the most parked hours; the rest are folded into one item with a null key.
+          items: { $ref: "#/components/schemas/ParkedDrainGroup" }
+        monthly:
+          type: array
+          description: Key is the month (YYYY-MM) in the requested time zone, by the start of the period.
+          items: { $ref: "#/components/schemas/ParkedDrainGroup" }
+        worst:
+          type: array
+          description: Up to five periods of at least 6 hours with the highest loss per day.
+          items: { $ref: "#/components/schemas/ParkedDrainPeriod" }
+
+    ParkedDrainGroup:
+      type: object
+      required: [periods, hours, range_lost_km]
+      properties:
+        key: { type: string, nullable: true }
+        periods: { type: integer }
+        hours: { type: number }
+        range_lost_km: { type: number }
+        km_per_day: { type: number, nullable: true }
+        kwh_per_day: { type: number, nullable: true }
+        awake_percent: { type: number, nullable: true }
+
+    ParkedDrainPeriod:
+      type: object
+      required: [drive_id, start_date, end_date, hours, range_lost_km]
+      properties:
+        drive_id: { type: integer, format: int64, description: The drive the period follows }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time }
+        place: { type: string, nullable: true }
+        hours: { type: number }
+        range_lost_km: { type: number }
+        km_per_day: { type: number, nullable: true }
+        awake_percent: { type: number, nullable: true }
+
+    EfficiencyBand:
+      type: object
+      required: [from, drives, distance_km]
+      properties:
+        from: { type: number, description: Lower bound (°C or km/h), inclusive }
+        to: { type: number, nullable: true, description: Upper bound, exclusive; null for the open-ended last band }
+        drives: { type: integer }
+        distance_km: { type: number }
+        wh_per_km: { type: number, nullable: true }
+
+    EfficiencyMonth:
+      type: object
+      required: [month, drives, distance_km]
+      properties:
+        month: { type: string, example: "2026-11", description: Calendar month in the requested time zone }
+        drives: { type: integer }
+        distance_km: { type: number }
+        wh_per_km: { type: number, nullable: true }
+
+    BatteryHealth:
+      type: object
+      required: [points, sessions, min_battery_level]
+      properties:
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/BatteryHealthPoint" }
+        sessions: { type: integer, description: Charging sessions used }
+        min_battery_level: { type: integer, description: Sessions ending below this level are skipped }
+        first_date: { type: string, format: date-time, nullable: true }
+        efficiency_kwh_per_km: { type: number, nullable: true, description: "Car's rated efficiency from TeslaMate" }
+        current_range_100_km: { type: number, nullable: true }
+        reference_range_100_km: { type: number, nullable: true, description: Best smoothed value }
+        current_capacity_kwh: { type: number, nullable: true }
+        reference_capacity_kwh: { type: number, nullable: true }
+        degradation_percent: { type: number, nullable: true }
+        total_energy_added_kwh: { type: number, nullable: true }
+        cycles: { type: number, nullable: true, description: Total energy added / reference capacity }
+
+    BatteryHealthPoint:
+      type: object
+      required: [date, range_100_km, range_100_smoothed_km]
+      properties:
+        date: { type: string, format: date-time }
+        range_100_km: { type: number }
+        range_100_smoothed_km: { type: number }
+        capacity_kwh: { type: number, nullable: true }
+        capacity_smoothed_kwh: { type: number, nullable: true }
+        odometer_km: { type: number, nullable: true }
+
+    TimelinePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TimelineItem" }
+        next_cursor: { type: string, nullable: true }
+
+    TimelineItem:
+      type: object
+      required: [type, start_date]
+      description: Exactly one of drive, charge or parked is set, matching type.
+      properties:
+        type: { type: string, enum: [drive, charge, parked] }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time, nullable: true }
+        drive: { allOf: [{ $ref: "#/components/schemas/Drive" }], nullable: true }
+        charge: { allOf: [{ $ref: "#/components/schemas/Charge" }], nullable: true }
+        parked: { allOf: [{ $ref: "#/components/schemas/ParkedPeriod" }], nullable: true }
+
+    ParkedPeriod:
+      type: object
+      required: [drive_id, start_date, charges]
+      properties:
+        drive_id: { type: integer, format: int64, description: The drive that ended where the car parked }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time, nullable: true, description: null while parked now }
+        duration_min: { type: integer, nullable: true }
+        place: { $ref: "#/components/schemas/Place" }
+        start_battery_level: { type: integer, nullable: true }
+        end_battery_level: { type: integer, nullable: true }
+        start_rated_range_km: { type: number, nullable: true }
+        end_rated_range_km: { type: number, nullable: true }
+        charges: { type: integer, description: Charging sessions during the period }
+        range_lost_km: { type: number, nullable: true, description: Only when charges is 0 }
+        battery_lost: { type: integer, nullable: true, description: Percentage points; only when charges is 0 }
+
+    Drive:
+      type: object
+      required: [id, start_date]
+      properties:
+        id: { type: integer, format: int64 }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time, nullable: true }
+        duration_min: { type: integer, nullable: true }
+        distance_km: { type: number, nullable: true }
+        start: { $ref: "#/components/schemas/Place" }
+        end: { $ref: "#/components/schemas/Place" }
+        start_battery_level: { type: integer, nullable: true }
+        end_battery_level: { type: integer, nullable: true }
+        start_rated_range_km: { type: number, nullable: true }
+        end_rated_range_km: { type: number, nullable: true }
+        energy_used_kwh: { type: number, nullable: true, description: "Estimated from rated range delta × car efficiency." }
+        efficiency_wh_per_km: { type: number, nullable: true }
+        speed_max_kmh: { type: integer, nullable: true }
+        power_max_kw: { type: integer, nullable: true }
+        outside_temp_avg_c: { type: number, nullable: true }
+        ascent_m: { type: integer, nullable: true }
+        descent_m: { type: integer, nullable: true }
+        tags:
+          type: array
+          description: Present when the server has the `tags` feature.
+          items: { $ref: "#/components/schemas/TagRef" }
+        note: { type: string, nullable: true, description: Present when the server has the `tags` feature. }
+
+    DrivePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Drive" }
+        next_cursor: { type: string, nullable: true }
+
+    DrivePoint:
+      type: object
+      required: [t, lat, lng]
+      properties:
+        t: { type: string, format: date-time }
+        lat: { type: number, format: double }
+        lng: { type: number, format: double }
+        speed_kmh: { type: integer, nullable: true }
+        power_kw: { type: integer, nullable: true }
+        battery_level: { type: integer, nullable: true }
+        elevation_m: { type: integer, nullable: true }
+        inside_temp_c:
+          type: number
+          format: double
+          nullable: true
+          description: Cabin temperature at this point. Feature `drive_temps`; older servers omit it.
+        outside_temp_c:
+          type: number
+          format: double
+          nullable: true
+          description: Outside temperature at this point. Feature `drive_temps`; older servers omit it.
+
+    DriveDetail:
+      allOf:
+        - $ref: "#/components/schemas/Drive"
+        - type: object
+          required: [path]
+          properties:
+            path:
+              type: array
+              items: { $ref: "#/components/schemas/DrivePoint" }
+
+    Charge:
+      type: object
+      required: [id, start_date]
+      properties:
+        id: { type: integer, format: int64 }
+        start_date: { type: string, format: date-time }
+        end_date: { type: string, format: date-time, nullable: true }
+        duration_min: { type: integer, nullable: true }
+        place: { $ref: "#/components/schemas/Place" }
+        location: { allOf: [{ $ref: "#/components/schemas/Location" }], nullable: true }
+        start_battery_level: { type: integer, nullable: true }
+        end_battery_level: { type: integer, nullable: true }
+        energy_added_kwh: { type: number, nullable: true }
+        energy_used_kwh: { type: number, nullable: true }
+        cost: { type: number, nullable: true }
+        outside_temp_avg_c: { type: number, nullable: true }
+        fast_charger: { type: boolean, nullable: true }
+        max_power_kw: { type: integer, nullable: true }
+        tags:
+          type: array
+          description: Present when the server has the `tags` feature.
+          items: { $ref: "#/components/schemas/TagRef" }
+        note: { type: string, nullable: true, description: Present when the server has the `tags` feature. }
+
+    ChargePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Charge" }
+        next_cursor: { type: string, nullable: true }
+
+    ChargeSample:
+      type: object
+      required: [t]
+      properties:
+        t: { type: string, format: date-time }
+        battery_level: { type: integer, nullable: true }
+        power_kw: { type: integer, nullable: true }
+        voltage_v: { type: integer, nullable: true }
+        current_a: { type: integer, nullable: true }
+        phases: { type: integer, nullable: true }
+        energy_added_kwh: { type: number, nullable: true }
+        outside_temp_c: { type: number, nullable: true }
+
+    ChargeDetail:
+      allOf:
+        - $ref: "#/components/schemas/Charge"
+        - type: object
+          required: [samples]
+          properties:
+            fast_charger_brand: { type: string, nullable: true }
+            fast_charger_type: { type: string, nullable: true }
+            conn_charge_cable: { type: string, nullable: true }
+            samples:
+              type: array
+              items: { $ref: "#/components/schemas/ChargeSample" }
+
+    StatsSummary:
+      type: object
+      required: [from, to, drives, charges]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        drives:
+          type: object
+          required: [count, distance_km, duration_min]
+          properties:
+            count: { type: integer }
+            distance_km: { type: number }
+            duration_min: { type: integer }
+            energy_used_kwh: { type: number, nullable: true }
+            efficiency_wh_per_km: { type: number, nullable: true }
+        charges:
+          type: object
+          required: [count, energy_added_kwh]
+          properties:
+            count: { type: integer }
+            energy_added_kwh: { type: number }
+            energy_used_kwh: { type: number, nullable: true }
+            cost: { type: number, nullable: true }
+            charging_efficiency: { type: number, nullable: true, description: "added / used (0–1)" }
+
+    StatsDay:
+      type: object
+      required: [date, drives, distance_km, duration_min, charges, energy_added_kwh]
+      properties:
+        date: { type: string, format: date, example: "2026-11-16" }
+        drives: { type: integer }
+        distance_km: { type: number }
+        duration_min: { type: integer }
+        energy_used_kwh: { type: number, nullable: true }
+        charges: { type: integer }
+        energy_added_kwh: { type: number }
+        cost: { type: number, nullable: true }
+
+    TirePressureHistory:
+      type: object
+      required: [tz, bucket, items]
+      properties:
+        tz: { type: string }
+        bucket: { type: string, enum: [hour, day] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/TirePressurePoint" }
+
+    TirePressurePoint:
+      type: object
+      required: [at]
+      properties:
+        at: { type: string, format: date-time, description: Start of the bucket. }
+        fl: { type: number, nullable: true, description: "Front left, bar." }
+        fr: { type: number, nullable: true, description: "Front right, bar." }
+        rl: { type: number, nullable: true, description: "Rear left, bar." }
+        rr: { type: number, nullable: true, description: "Rear right, bar." }
+        outside_temp_c: { type: number, nullable: true }
+
+    StatsDaily:
+      type: object
+      required: [tz, bucket, items]
+      properties:
+        tz: { type: string }
+        bucket: { type: string, enum: [day, month] }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StatsDay" }
+
+    NotificationSettings:
+      type: object
+      required: [language, events, params, channel_kinds, relay]
+      properties:
+        language: { type: string, description: "Language of the messages, one of `languages` (`en` or `tr` on older servers).", example: tr }
+        languages:
+          type: array
+          description: "Languages this server writes messages in, English first (feature `notify_languages`). Missing on older servers, which know `en` and `tr`."
+          items: { type: string }
+          example: [en, de, tr, zh-Hans]
+        timezone:
+          type: string
+          description: "The owner's IANA time zone for reminders at a time of day; empty means the server's own. Missing on older servers."
+          example: Europe/Istanbul
+        units: { $ref: "#/components/schemas/NotificationUnits" }
+        events:
+          type: array
+          description: Every type this server can send, in display order.
+          items: { $ref: "#/components/schemas/NotificationEventSetting" }
+        params: { $ref: "#/components/schemas/NotificationParams" }
+        custom_cars:
+          type: array
+          description: "IDs of the cars with settings of their own (feature `notify_per_car`); the general `events` and `params` do not reach them for per-car types. Missing on older servers."
+          items: { type: integer, format: int32 }
+          example: [2]
+        param_defs:
+          type: array
+          description: "Every threshold this server knows, in display order (feature `notify_params_schema`). Missing on older servers."
+          items: { $ref: "#/components/schemas/NotificationParamDef" }
+        channel_kinds:
+          type: array
+          description: Direct channel kinds this server supports and their settings.
+          items: { $ref: "#/components/schemas/NotificationChannelKind" }
+        relay:
+          type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean, description: Relay notifications are on (`encrypted_push`). }
+            url: { type: string, description: The relay this server sends to. }
+            server_id:
+              type: string
+              description: This server's ID at the relay; present once a phone has paired.
+
+    NotificationEventSetting:
+      type: object
+      required: [type, group, tier, enabled]
+      properties:
+        type:
+          type: string
+          description: |
+            Open list: charge_started, charge_almost_done, charge_finished,
+            charge_limit_reached, charge_interrupted, supercharger_idle, not_plugged_in,
+            scheduled_charge_missed, charge_port_open, sentry_changed, geofence_entered,
+            geofence_left, climate_left_on, cabin_hot, odometer_milestone, drive_summary,
+            weekly_summary, teslamate_unhealthy, db_unreachable, db_recovered, channel_failing,
+            api_key_created, phone_paired, server_updated, live_session (Android ongoing
+            notification; delivered only to phones with that capability, never to channels), car_unlocked, window_open, door_open, tire_pressure_low,
+            unusual_drain, battery_low, car_update_available, car_updated, data_stale, data_recovered, mqtt_lost, mqtt_recovered,
+            server_update_available, teslamate_update_available, teslamate_update_required.
+            Clients show types they do not know by `label`.
+          example: charge_finished
+        group: { type: string, description: "Open list: charging, security, vehicle, system.", example: charging }
+        tier:
+          type: string
+          description: |
+            Which relay plan delivers the type (`free` or `pro`; open list). Direct channels deliver
+            every type on any plan.
+          example: free
+        enabled: { type: boolean }
+        default_enabled:
+          type: boolean
+          description: Whether the type starts on; noisy types start off. Missing on older servers (on).
+        label: { type: string, description: Name of the type in the settings language. Missing on older servers. }
+        per_car:
+          type: boolean
+          description: "The type can be set per car (feature `notify_per_car`); false for server-wide types. Missing on older servers."
+
+    NotificationCarSettings:
+      type: object
+      required: [car_id, custom, events, params]
+      properties:
+        car_id: { type: integer, format: int32 }
+        custom: { type: boolean, description: "The car has settings of its own; false means the values below are the general settings." }
+        events:
+          type: array
+          description: Every per-car type, in display order, with whether it is on for this car.
+          items: { $ref: "#/components/schemas/NotificationEventSetting" }
+        params:
+          $ref: "#/components/schemas/NotificationParams"
+          description: Every per-car threshold with the value that applies to this car; `param_defs` in `GET /v1/notifications` describes them.
+
+    NotificationCarSettingsUpdate:
+      type: object
+      properties:
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationEventToggle" }
+        params: { $ref: "#/components/schemas/NotificationParams" }
+
+    NotificationEventToggle:
+      type: object
+      required: [type, enabled]
+      properties:
+        type: { type: string }
+        enabled: { type: boolean }
+
+    NotificationParams:
+      type: object
+      description: |
+        The owner's thresholds by key. `param_defs` describes every key this server
+        knows, with its range and default. Known keys: unlocked_minutes, window_open_minutes,
+        door_open_minutes, tire_pressure_min_bar (0 relies on the car's own warning),
+        drain_percent, battery_low_percent, battery_low_range_km (0 is off),
+        not_plugged_in_percent, not_plugged_in_time (minutes after midnight),
+        charge_almost_done_minutes, scheduled_charge_minutes, charge_port_open_minutes,
+        climate_on_minutes, cabin_hot_celsius, odometer_every_km, weekly_summary_day (1 Monday …
+        7 Sunday), weekly_summary_time, supercharger_idle_minutes, mqtt_lost_minutes. In an update, keys the server does not
+        know are ignored and a value outside the range is rejected.
+      additionalProperties: { type: number, format: double }
+      example: { unlocked_minutes: 10, window_open_minutes: 10, tire_pressure_min_bar: 0, drain_percent: 5 }
+
+    NotificationParamDef:
+      type: object
+      required: [key, type, unit, integer, min, max, step, default, label]
+      properties:
+        key: { type: string, example: unlocked_minutes }
+        type: { type: string, description: The event type the threshold belongs to., example: car_unlocked }
+        unit:
+          type: string
+          description: "Open list: min, percent, bar, km, h, celsius, clock (minutes after midnight in the owner's time zone), weekday (1 Monday … 7 Sunday). Clients show unknown units as is."
+          example: min
+        integer: { type: boolean, description: Whole numbers only. }
+        min: { type: number, format: double }
+        max: { type: number, format: double }
+        step: { type: number, format: double }
+        default: { type: number, format: double }
+        off:
+          type: number
+          format: double
+          description: When present, the value that turns the threshold off.
+        label: { type: string, description: "Name of the threshold in the settings language; clients prefer their own translation of `key`." }
+        per_car:
+          type: boolean
+          description: "The threshold can be set per car (feature `notify_per_car`). Missing on older servers."
+
+    NotificationSettingsUpdate:
+      type: object
+      properties:
+        language: { type: string, description: "One of `languages` from the settings (`en` or `tr` on older servers); other values are stored as `en`." }
+        timezone: { type: string, description: "IANA name, e.g. Europe/Istanbul; unknown names are stored as empty (the server's own zone)." }
+        units:
+          $ref: "#/components/schemas/NotificationUnits"
+          description: "Deprecated: accepted and ignored. Servers with feature `notify_units` stored the owner's own units; send empty strings to such a server so its notifications follow TeslaMate again."
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationEventToggle" }
+        params: { $ref: "#/components/schemas/NotificationParams" }
+
+    NotificationUnits:
+      type: object
+      description: "Deprecated. The owner's own display units for values in notifications, only on servers that announce feature `notify_units`; an empty field follows TeslaMate's settings. Missing on older servers and on newer servers: there notification units always follow TeslaMate's settings (`GET /v1/settings`), which change only in TeslaMate."
+      properties:
+        length: { type: string, description: "`km`, `mi`, or empty (follow TeslaMate).", example: km }
+        temperature: { type: string, description: "`C`, `F`, or empty (follow TeslaMate).", example: C }
+        pressure: { type: string, description: "`bar`, `psi`, or empty (follow TeslaMate).", example: psi }
+
+    NotificationChannelKind:
+      type: object
+      required: [kind, fields]
+      properties:
+        kind: { type: string, description: "Open list: ntfy, telegram, pushover, webhook, discord, slack. Apps hide kinds they do not know.", example: telegram }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [name, required, secret]
+            properties:
+              name: { type: string, example: bot_token }
+              required: { type: boolean }
+              secret: { type: boolean, description: Never returned once saved. }
+
+    NotificationChannel:
+      type: object
+      required: [id, kind, name, enabled, config, secrets_set, events]
+      properties:
+        id: { type: integer, format: int32 }
+        kind: { type: string }
+        name: { type: string }
+        enabled: { type: boolean }
+        config:
+          type: object
+          description: Non-secret settings.
+          additionalProperties: { type: string }
+        secrets_set:
+          type: array
+          description: Names of the secret settings that have a stored value.
+          items: { type: string }
+        events:
+          type: array
+          deprecated: true
+          description: >-
+            Always empty: every channel gets every type switched on in the settings (feature
+            `notify_channels_all_events`). Older servers used it to limit a channel to some types.
+          items: { type: string }
+        last_success_at: { type: string, format: date-time }
+        last_error: { type: string, description: Error of the last failed delivery, cleared by a successful one. }
+        last_error_at: { type: string, format: date-time }
+
+    NotificationChannelList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationChannel" }
+
+    NotificationChannelInput:
+      type: object
+      required: [kind, name, config]
+      properties:
+        kind: { type: string }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        enabled: { type: boolean, default: true }
+        config:
+          type: object
+          additionalProperties: { type: string }
+        events:
+          type: array
+          deprecated: true
+          description: Accepted from older apps and ignored (feature `notify_channels_all_events`).
+          items: { type: string }
+
+    NotificationChannelUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        enabled: { type: boolean }
+        config:
+          type: object
+          additionalProperties: { type: string }
+        clear_secrets:
+          type: array
+          items: { type: string }
+        events:
+          type: array
+          deprecated: true
+          description: Accepted from older apps and ignored (feature `notify_channels_all_events`).
+          items: { type: string }
+
+    NotificationChannelTestInput:
+      type: object
+      required: [kind, config]
+      properties:
+        kind: { type: string }
+        name: { type: string, maxLength: 60, description: "Optional; only used in the test message." }
+        config:
+          type: object
+          additionalProperties: { type: string }
+        channel_id:
+          type: integer
+          format: int32
+          description: A saved channel of the same kind whose secrets fill the ones left empty in `config`.
+
+    NotificationTestResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        status: { type: string, description: "Devices only: the relay's result (delivered, not_entitled, …; open list)." }
+        error: { type: string }
+
+    NotificationDevice:
+      type: object
+      required: [device_handle, platform, name, created_at]
+      properties:
+        device_handle: { type: string }
+        platform: { type: string, description: "ios or android (open list)." }
+        name: { type: string }
+        created_at: { type: string, format: date-time }
+        last_status: { type: string, description: The relay's result for the last push. }
+        last_sent_at: { type: string, format: date-time }
+        capabilities:
+          type: array
+          items: { type: string }
+          description: What the app on the phone declared when pairing (open list). Missing on older servers.
+
+    NotificationDeviceList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationDevice" }
+
+    NotificationDeviceInput:
+      type: object
+      required: [device_handle, public_key, platform]
+      properties:
+        device_handle: { type: string, minLength: 1, maxLength: 100, description: Issued by the relay. }
+        public_key: { type: string, description: X25519 public key, 32 bytes, base64. }
+        platform: { type: string, example: ios }
+        name: { type: string, maxLength: 60 }
+        capabilities:
+          type: array
+          maxItems: 16
+          items: { type: string, maxLength: 32 }
+          description: |
+            What this app version can handle (open list): `live_session` for the ongoing charge and
+            drive notification on Android. Apps send it again whenever it changes; the
+            server keeps what the last registration sent. Older apps send nothing.
+
+    NotificationDeviceRegistration:
+      type: object
+      required: [device, server_id, link_token]
+      properties:
+        device: { $ref: "#/components/schemas/NotificationDevice" }
+        server_id: { type: string }
+        link_token:
+          type: string
+          description: Hand this to the relay's `POST /v1/links` within ten minutes.

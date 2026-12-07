@@ -1,0 +1,249 @@
+{
+  "extra": {
+    "aPhone": "Puhelin",
+    "added": " %.1f kWh lisätty.",
+    "at": " (%s)",
+    "chargePort": "latausluukku",
+    "dCharging": "latautuu",
+    "dChargingUntil": "latautuu, valmis %s (%s)",
+    "dClimateOff": "ilmastointi pois",
+    "dClimateOn": "ilmastointi päällä",
+    "dClosed": "ovet ja ikkunat kiinni",
+    "dComplete": "lataus valmis",
+    "dDrain": "menetetty %[1]d %% %[2]d tunnissa pysäköitynä",
+    "dInside": "sisällä %s",
+    "dLimit": " (raja %d %%)",
+    "dLocked": "lukittu",
+    "dOpen": "⚠ Auki: %s",
+    "dOutside": "ulkona %s",
+    "dParkedDays": "pysäköitynä %d päivää",
+    "dParkedHours": "pysäköitynä %d h",
+    "dPlugged": "kytketty",
+    "dRange": "~%s",
+    "dScheduled": "kytketty, alkaa %s",
+    "dSentry": "Vartijatila on päällä",
+    "dSentryOff": "Vartijatila on pois päältä",
+    "dTemps": "ulkona %s · sisällä %s",
+    "dTempsAt": " (klo %s)",
+    "dTires": "⚠ Rengaspaine: %s",
+    "dUnlocked": "lukitsematta ⚠",
+    "dUnplugged": "ei kytketty",
+    "dUpdate": "Ohjelmisto %s on valmis asennettavaksi",
+    "doors": "ovi",
+    "efficiency": "hyötysuhde %s",
+    "fl": "vasen etu",
+    "fr": "oikea etu",
+    "frunk": "etutavaratila",
+    "limit": " Raja: %d %%.",
+    "pct": "%d %%",
+    "range": " (%s)",
+    "rl": "vasen taka",
+    "rr": "oikea taka",
+    "sentry": " Vartijatila on päällä.",
+    "sentryOff": "Vartijatila kytkettiin pois.",
+    "sentryOn": "Vartijatila kytkettiin päälle.",
+    "thousands": " ",
+    "trunk": "tavaratila",
+    "unknown": "tuntematon",
+    "used": "; akku −%d %%",
+    "wCharge": "%d lataus",
+    "wCharges": "%d latausta",
+    "wDrive": "%d ajo",
+    "wDrives": "%d ajoa",
+    "wNone": "Ei ajoja eikä latauksia tällä viikolla.",
+    "wUsed": "%s kWh kulutettu",
+    "windows": "ikkuna"
+  },
+  "params": {
+    "battery_low_percent": "Akku alle",
+    "battery_low_range_km": "Tai toimintamatka alle",
+    "cabin_hot_celsius": "Vähintään",
+    "charge_almost_done_minutes": "Minuutteja jäljellä",
+    "charge_port_open_minutes": "Auki",
+    "climate_on_minutes": "Päällä",
+    "daily_summary_time": "Aika",
+    "door_open_minutes": "Auki",
+    "drain_percent": "Akun menetys vuorokaudessa",
+    "mqtt_lost_minutes": "Yhteys poikki",
+    "not_plugged_in_percent": "Akku alle",
+    "not_plugged_in_time": "Muistuta klo",
+    "odometer_every_km": "Joka",
+    "scheduled_charge_minutes": "Myöhässä minuutteja",
+    "supercharger_idle_minutes": "Aika latauksen jälkeen",
+    "tire_pressure_min_bar": "Alin rengaspaine",
+    "unlocked_minutes": "Lukitsematta",
+    "weekly_summary_day": "Päivä",
+    "weekly_summary_time": "Aika",
+    "window_open_minutes": "Ikkuna auki"
+  },
+  "types": {
+    "api_key_created": {
+      "title": "Uusi API-avain",
+      "body": "Uusi API-avain luotiin: %s."
+    },
+    "battery_low": {
+      "title": "Akku vähissä",
+      "body": "Akun varaus on %d %%%s auton ollessa pysäköitynä."
+    },
+    "cabin_hot": {
+      "title": "Kuuma matkustamo",
+      "body": "Pysäköidyn auton matkustamossa on %s."
+    },
+    "car_unlocked": {
+      "title": "Auto lukitsematta",
+      "body": "Lukitsematta %d minuuttia, eikä autossa ole ketään."
+    },
+    "car_update_available": {
+      "title": "Ohjelmistopäivitys saatavilla",
+      "body": "Tesla-ohjelmisto %s on valmis asennettavaksi."
+    },
+    "car_updated": {
+      "title": "Ohjelmisto päivitetty",
+      "body": "Tesla-ohjelmisto päivitettiin versiosta %s versioon %s."
+    },
+    "channel_failing": {
+      "title": "Ilmoituskanava ei toimi",
+      "body": "%s (%s) epäonnistui kolme kertaa peräkkäin: %s"
+    },
+    "charge_almost_done": {
+      "title": "Lataus melkein valmis",
+      "body": "Noin %[1]d minuuttia tasoon %[2]s (nyt %[3]s)."
+    },
+    "charge_finished": {
+      "title": "Lataus pysähtyi",
+      "body": "Lataus pysähtyi tasolla %s.%s"
+    },
+    "charge_interrupted": {
+      "title": "Lataus keskeytyi",
+      "body": "Laturista katkesi virta tasolla %s.%s"
+    },
+    "charge_limit_reached": {
+      "title": "Lataus valmis",
+      "body": "Latausraja saavutettu: %s.%s"
+    },
+    "charge_port_open": {
+      "title": "Latausluukku auki",
+      "body": "Latausluukku on ollut auki %d minuuttia ilman kaapelia."
+    },
+    "charge_started": {
+      "title": "Lataus alkoi",
+      "body": "Lataus alkoi tasolta %s.%s"
+    },
+    "climate_left_on": {
+      "title": "Ilmastointi jäi päälle",
+      "body": "Ilmastointi on ollut päällä %d minuuttia, eikä autossa ole ketään."
+    },
+    "daily_summary": {
+      "title": "Päivittäinen tila",
+      "body": "%s"
+    },
+    "data_recovered": {
+      "title": "Tietoja tulee taas",
+      "body": "TeslaMate tallentaa taas tietoja."
+    },
+    "data_stale": {
+      "title": "Ei tietoja TeslaMatelta",
+      "body": "TeslaMate ei ole tallentanut mitään %d tuntiin."
+    },
+    "db_recovered": {
+      "title": "Tietokanta taas tavoitettavissa",
+      "body": "Palvelin tavoittaa taas tietokantansa."
+    },
+    "db_unreachable": {
+      "title": "Tietokantaa ei tavoiteta",
+      "body": "Palvelin ei ole tavoittanut tietokantaansa %d minuuttiin: TeslaMaten tiedot ja asetukset eivät ole käytettävissä."
+    },
+    "door_open": {
+      "title": "Jäi auki",
+      "body": "Auki %d minuuttia auton ollessa pysäköitynä: %s."
+    },
+    "drive_summary": {
+      "title": "Ajo päättyi",
+      "body": "%s %d minuutissa%s."
+    },
+    "geofence_entered": {
+      "title": "Saavuttu",
+      "body": "Saavuttiin: %s."
+    },
+    "geofence_left": {
+      "title": "Lähdetty",
+      "body": "Lähdettiin: %s."
+    },
+    "live_session": {
+      "title": "Lataus ja ajo livenä (Android)",
+      "body": "%s"
+    },
+    "mqtt_lost": {
+      "title": "MQTT-yhteys katkesi",
+      "body": "Ei yhteyttä MQTT-välittäjään %d minuuttiin: livetiedot ja hälytykset ovat tauolla."
+    },
+    "mqtt_recovered": {
+      "title": "MQTT taas yhdistetty",
+      "body": "Livetiedot ja hälytykset toimivat taas."
+    },
+    "not_plugged_in": {
+      "title": "Ei kytketty lataukseen",
+      "body": "Akun varaus on %d %%, eikä autoa ole kytketty lataukseen."
+    },
+    "odometer_milestone": {
+      "title": "Matkamittarin virstanpylväs",
+      "body": "Auto ylitti %s."
+    },
+    "phone_paired": {
+      "title": "Puhelin yhdistetty",
+      "body": "%s saa nyt ilmoituksia tältä palvelimelta."
+    },
+    "scheduled_charge_missed": {
+      "title": "Ajastettu lataus ei alkanut",
+      "body": "Auto on kytketty, mutta lataus ei ole alkanut %d minuuttia ajastetun ajan jälkeen."
+    },
+    "sentry_changed": {
+      "title": "Vartijatila",
+      "body": "%s"
+    },
+    "server_update_available": {
+      "title": "Tesymate-palvelimen päivitys",
+      "body": "Tesymate-palvelin %s on saatavilla."
+    },
+    "server_updated": {
+      "title": "Tesymate-palvelin päivitetty",
+      "body": "Palvelimen versio on nyt %s (aiemmin %s)."
+    },
+    "supercharger_idle": {
+      "title": "Yhä kytkettynä latauksen jälkeen",
+      "body": "Lataus päättyi %d minuuttia sitten, ja auto on yhä kytkettynä%s. Seisontamaksuja voi kertyä."
+    },
+    "teslamate_unhealthy": {
+      "title": "TeslaMate ilmoittaa ongelmasta",
+      "body": "TeslaMate on merkinnyt auton epäterveeksi %d minuutiksi. Tarkista TeslaMaten lokit."
+    },
+    "teslamate_update_available": {
+      "title": "TeslaMate-päivitys",
+      "body": "TeslaMate %s on saatavilla."
+    },
+    "teslamate_update_required": {
+      "title": "TeslaMate on päivitettävä",
+      "body": "TeslaMatesi on vanhempi kuin Tesymaten vaatima %s."
+    },
+    "test": {
+      "title": "Tesymate-testi",
+      "body": "Ilmoitukset palvelimeltasi toimivat."
+    },
+    "tire_pressure_low": {
+      "title": "Matala rengaspaine",
+      "body": "Tarkista rengaspaineet: %s."
+    },
+    "unusual_drain": {
+      "title": "Epätavallinen akun purkautuminen",
+      "body": "Menetetty %d %% %s tunnissa pysäköitynä (nyt %d %%).%s"
+    },
+    "weekly_summary": {
+      "title": "Viikkosi",
+      "body": "%s"
+    },
+    "window_open": {
+      "title": "Ikkuna auki",
+      "body": "Ikkuna on ollut auki %d minuuttia auton ollessa pysäköitynä."
+    }
+  }
+}
