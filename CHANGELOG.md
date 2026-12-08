@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
+Upgrading needs no manual step: the server adds its new table on start. The previous image still
+starts against the newer schema.
+
 ### Added
 
 - Easy pairing: the app shows a one-minute code and `keys pair <code>` approves it in the server's
@@ -27,5 +32,6 @@ Installations that ran a pre-release server have to set up Tesymate's own schema
 server, run `DROP SCHEMA tesymate CASCADE;` in TeslaMate's database and start it again. TeslaMate's
 data is not affected. API keys, tags, notes and notification settings are created again.
 
-[Unreleased]: https://github.com/tesymate/tesymate-server/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tesymate/tesymate-server/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tesymate/tesymate-server/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tesymate/tesymate-server/releases/tag/v1.0.0
