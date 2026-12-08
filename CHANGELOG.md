@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Easy pairing: the app shows a one-minute code and `keys pair <code>` approves it in the server's
+  shell. The phone gets its own API key without copying it, sealed to a key pair the phone made, so
+  it is not exposed over plain http either. New endpoints `POST /v1/pairings` and
+  `POST /v1/pairings/claim` (feature `pairing`), new table `tesymate.pairings` (migration 0002).
+  See [docs/pairing.md](docs/pairing.md).
+
+### Removed
+
+- The QR code printed by `keys create`. Some phone cameras that did not know the `tesymate://`
+  link sent its text, API key included, to a web search. `--url` is still accepted and ignored. If
+  you scanned such a code and the camera searched for it, revoke that key (`keys revoke <id>`).
+
 ## [1.0.0] - 2026-12-07
 
 First public release.

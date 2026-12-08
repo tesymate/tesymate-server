@@ -30,6 +30,7 @@ tags:
   - name: tags
   - name: accel
   - name: notifications
+  - name: pairing
 
 paths:
   /v1/health:
@@ -74,6 +75,64 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApiKeyInfo" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/pairings:
+    post:
+      tags: [pairing]
+      operationId: createPairing
+      summary: Start easy pairing; returns a short code to approve on the server (feature `pairing`)
+      security: []
+      description: |
+        Needs no API key. The app sends the public half of a fresh X25519 key pair and gets a
+        one-minute code such as `ABCD-2345` (letters and digits without I, L, O, 0 and 1). The
+        owner approves it in the server's shell with `tesymate-server keys pair ABCD-2345`, which
+        creates an API key. The app polls `POST /v1/pairings/claim` with `id` to collect the key,
+        sealed to its public key (format tpe1, see docs/pairing.md), so it never travels in
+        plaintext, even over http. The code alone gives nothing: only the holder of `id` and the
+        private key can collect the API key.
+
+        Limited per client address; answers 429 with `Retry-After` when the limit is reached, and
+        503 `pairing-busy` when too many pairings are waiting. An older server answers 401 here:
+        apps read that as "easy pairing not supported" and offer the API key instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PairingInput" }
+      responses:
+        "201":
+          description: Waiting for approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pairing" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/pairings/claim:
+    post:
+      tags: [pairing]
+      operationId: claimPairing
+      summary: Collect the API key of an approved pairing (feature `pairing`)
+      security: []
+      description: |
+        Needs no API key. Poll about every two seconds. `pending` until the owner approves the
+        code; then `approved` once, with `key` sealed to the pairing's public key, after which
+        the pairing is gone. 404 `pairing-not-found` when the pairing expired, was already
+        collected, or never existed: start a new one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PairingClaimInput" }
+      responses:
+        "200":
+          description: Pending or approved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PairingClaim" }
+        "404": { $ref: "#/components/responses/Problem" }
         default: { $ref: "#/components/responses/Problem" }
 
   /v1/settings:
@@ -1797,7 +1856,9 @@ components:
             stream; needs MQTT), `notify_languages` (`languages` in `GET /v1/notifications`: the
             message languages this server writes, beyond `en` and `tr`), `notify_per_car`
             (`/v1/notifications/cars/{carId}`: a car's own on/off choices and thresholds, and
-            `custom_cars` and `per_car` in `GET /v1/notifications`).
+            `custom_cars` and `per_car` in `GET /v1/notifications`), `pairing` (easy pairing with a
+            one-minute code: `POST /v1/pairings` and `POST /v1/pairings/claim`; apps without a key
+            cannot read this list, so they probe `POST /v1/pairings` instead).
           items: { type: string, example: tags }
 
     DataStatus:
@@ -3169,3 +3230,54 @@ components:
         link_token:
           type: string
           description: Hand this to the relay's `POST /v1/links` within ten minutes.
+
+    PairingInput:
+      type: object
+      required: [public_key]
+      properties:
+        public_key:
+          type: string
+          description: X25519 public key, 32 bytes, base64. Generate a fresh pair for each pairing.
+        device_name:
+          type: string
+          maxLength: 60
+          description: Shown in the server's shell and used as the API key's name, e.g. "iPhone".
+
+    Pairing:
+      type: object
+      required: [id, code, expires_at]
+      properties:
+        id:
+          type: string
+          description: Secret handle for `POST /v1/pairings/claim`. Keep it on the phone; never show it.
+        code:
+          type: string
+          example: ABCD-2345
+          description: Show this to the owner; they approve it in the server's shell.
+        expires_at:
+          type: string
+          format: date-time
+          description: The code must be approved before this time (one minute).
+
+    PairingClaimInput:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 100 }
+
+    PairingClaim:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          description: "`pending` or `approved`. Open list: treat unknown values as `pending`."
+          example: pending
+        key:
+          type: string
+          description: |
+            With `approved`: the new API key, sealed to the pairing's public key (tpe1, info
+            "tesymate pair v1", base64url). Open it with the private key.
+        expires_at:
+          type: string
+          format: date-time

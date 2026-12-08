@@ -7,7 +7,8 @@ and serves its data to the Tesymate apps (iOS, Android, Web).
 - Bridges TeslaMate's MQTT topics to clients as **Server-Sent Events** — Mosquitto never needs to be exposed.
 - Named, revocable, scoped **API keys** (`read`, `live`, `write`, `commands`), stored as SHA-256 hashes.
 - Spec-first: [`api/openapi.yaml`](api/openapi.yaml) is the contract; Go types and routing are generated from it.
-- Pairing by QR code: `keys create` prints a code the phone camera opens straight into the app.
+- Easy pairing: the app shows a one-minute code, `keys pair <code>` approves it, and the phone gets its own key
+  without copying it; works over plain http too (the key is sealed to the phone). Pasting a key still works.
 - Single static binary, ~22 MB distroless image, `linux/amd64` + `linux/arm64` (Raspberry Pi, Synology).
 
 | Docs | |
@@ -17,6 +18,7 @@ and serves its data to the Tesymate apps (iOS, Android, Web).
 | [API reference](docs/api.md) | Endpoints, conventions, live stream |
 | [Notifications](docs/notifications.md) | Event types, direct channels, phone push |
 | [Push encryption](docs/push-encryption.md) | The end-to-end encrypted payload format |
+| [Easy pairing](docs/pairing.md) | Connecting a phone with a one-minute code |
 
 ## Install
 
@@ -31,8 +33,10 @@ docker compose up -d tesymate
 docker compose exec tesymate tesymate-server keys create --name "My iPhone"
 ```
 
-The key is printed once, together with a QR code when `PUBLIC_URL` is set. Scan it with the phone,
-or enter the server URL and key in the app. Details: [docs/install.md](docs/install.md).
+The key is printed once; enter the server URL and the key in the app. Or skip the key: choose
+**Easy pairing** in the app and run the command it shows, for example
+`docker compose exec tesymate tesymate-server keys pair ABCD-2345`. Details:
+[docs/install.md](docs/install.md), [docs/pairing.md](docs/pairing.md).
 
 ### Managing keys
 
@@ -61,7 +65,7 @@ Variable names match TeslaMate's, so the same `.env` works.
 | `MQTT_NAMESPACE` | – | Same as TeslaMate's `MQTT_NAMESPACE` |
 | `DISABLE_MQTT` | `false` | Disables `/live` and real-time state |
 | `LISTEN_ADDR` | `:8080` (`:8443` with built-in HTTPS) | |
-| `PUBLIC_URL` | – | Address phones use to reach the server; enables pairing QR codes |
+| `PUBLIC_URL` | – | Address phones use to reach the server; `doctor` checks it is reachable |
 | `CORS_ORIGINS` | `*` | Browser origins allowed to use the API (web app). Comma-separated list to restrict, `none` to disable |
 | `TLS_DOMAIN` | – | Built-in HTTPS with automatic Let's Encrypt certificates (comma-separated names) |
 | `TLS_EMAIL` | – | Optional contact for Let's Encrypt |

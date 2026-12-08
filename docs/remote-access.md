@@ -16,7 +16,7 @@ alternative for people who cannot open ports.
 Whatever you choose:
 
 - Set `PUBLIC_URL` to the address the phone uses (for example `https://tm-api.example.com`), so
-  pairing QR codes contain it. With `TLS_DOMAIN` this happens automatically.
+  `doctor` can check that it is reachable. With `TLS_DOMAIN` this happens automatically.
 - Only expose the API. Never publish PostgreSQL (5432) or Mosquitto (1883) to the internet.
 - Use HTTPS for anything reachable from the internet: the API key travels in every request.
 

@@ -37,6 +37,8 @@ type Server struct {
 	Limits *Limits
 	// Notify serves /v1/notifications (nil when notifications are disabled).
 	Notify *Notifications
+	// Pairings serves easy pairing, /v1/pairings (nil turns it off).
+	Pairings Pairings
 }
 
 // KeyAuthenticator resolves a plaintext API key; *auth.Store implements it.
@@ -83,6 +85,9 @@ func (s *Server) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		info.Features = append(info.Features, "accel_live")
 	}
 	info.Features = append(info.Features, s.Notify.features()...)
+	if s.Pairings != nil {
+		info.Features = append(info.Features, "pairing")
+	}
 	s.addVersions(r.Context(), &info, v, compat)
 	writeJSON(w, http.StatusOK, info)
 }

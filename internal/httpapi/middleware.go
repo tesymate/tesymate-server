@@ -47,7 +47,10 @@ func strictRange(next http.Handler) http.Handler {
 	})
 }
 
-var public = map[string]bool{"/v1/health": true}
+// public lists the endpoints that need no API key. The pairing endpoints are how a phone without
+// a key gets one; they are rate limited on their own (Limits.Pairing) and guarded by codes the
+// owner approves in the server's shell.
+var public = map[string]bool{"/v1/health": true, "/v1/pairings": true, "/v1/pairings/claim": true}
 
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

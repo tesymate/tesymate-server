@@ -34,7 +34,7 @@ func unhex(t *testing.T, s string) []byte {
 
 func TestSealVector(t *testing.T) {
 	pub := unhex(t, vector.devicePub)
-	got, err := seal(bytes.NewReader(append(unhex(t, vector.ephSeed), unhex(t, vector.nonce)...)), pub, []byte(vector.plaintext))
+	got, err := seal(bytes.NewReader(append(unhex(t, vector.ephSeed), unhex(t, vector.nonce)...)), e2eInfo, pub, []byte(vector.plaintext))
 	if err != nil {
 		t.Fatal(err)
 	}
