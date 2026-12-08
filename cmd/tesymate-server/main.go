@@ -8,6 +8,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -119,7 +120,7 @@ func run(args []string) error {
 	keys := auth.NewStore(pool, cfg.KeyCacheTTL)
 
 	if len(args) > 0 && args[0] == "keys" {
-		return keysCommand(ctx, keys, args[1:], cfg.PublicURL)
+		return keysCommand(ctx, keys, pairing.NewStore(pool), args[1:])
 	}
 	if len(args) > 0 && args[0] != "serve" {
 		return fmt.Errorf("unknown command %q", args[0])
@@ -208,7 +209,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, pool *pgxpo
 	srv := &httpapi.Server{
 		Version: version, Build: buildInfo(), Updates: updates,
 		Store: st, Keys: keys, Hub: hub, MQTT: mq, Log: log, DataStaleAfter: cfg.DataStaleAfter,
-		Limits: limits,
+		Limits: limits, Pairings: pairing.NewStore(pool),
 	}
 	if mq != nil {
 		srv.Accel = accel.New(hub, st, log)
@@ -396,16 +397,19 @@ func connectDB(ctx context.Context, url string, log *slog.Logger) (*pgxpool.Pool
 	}
 }
 
-func keysCommand(ctx context.Context, keys *auth.Store, args []string, publicURL string) error {
+func keysCommand(ctx context.Context, keys *auth.Store, pairings *pairing.Store, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: keys create|list|revoke")
+		return errors.New("usage: keys create|pair|list|revoke")
 	}
 	switch args[0] {
 	case "create":
 		fs := flag.NewFlagSet("keys create", flag.ContinueOnError)
 		name := fs.String("name", "", "a label for the key, e.g. the device name")
 		scopes := fs.String("scopes", "read,live,write", "comma-separated: read, live, write, commands")
-		serverURL := fs.String("url", publicURL, "public server URL for the pairing QR code (default $PUBLIC_URL)")
+		// Older servers printed a pairing QR code for this URL. The QR code is gone (cameras
+		// that do not know the tesymate:// link sent it, key included, to a web search); the
+		// flag stays so existing scripts keep working.
+		_ = fs.String("url", "", "ignored; kept for older scripts")
 		if err := fs.Parse(args[1:]); err != nil {
 			return err
 		}
@@ -421,18 +425,10 @@ func keysCommand(ctx context.Context, keys *auth.Store, args []string, publicURL
 			return err
 		}
 		fmt.Printf("Created key %q (id %s, scopes %v)\n\n  %s\n\nStore it now; it cannot be shown again.\n", k.Name, k.ID, k.Scopes, plaintext)
-		if *serverURL == "" {
-			fmt.Println("\nTip: set PUBLIC_URL (or pass --url) to also get a QR code you can scan with your phone.")
-			return nil
-		}
-		link, err := pairing.Link(*serverURL, plaintext)
-		if err != nil {
-			return err
-		}
-		fmt.Printf("\nScan with your phone camera to connect the Tesymate app:\n\n")
-		pairing.WriteQR(os.Stdout, link)
-		fmt.Printf("\nOr open this link on the phone:\n  %s\n", link)
+		fmt.Println("\nTip: no key to copy needed: choose \"Easy pairing\" in the app and run the `keys pair` command it shows.")
 		return nil
+	case "pair":
+		return pairCommand(ctx, keys, pairings, args[1:])
 	case "list":
 		ks, err := keys.List(ctx)
 		if err != nil {
@@ -464,6 +460,60 @@ func keysCommand(ctx context.Context, keys *auth.Store, args []string, publicURL
 	default:
 		return fmt.Errorf("unknown keys subcommand %q", args[0])
 	}
+}
+
+// pairCommand approves an easy-pairing code shown in the app: keys pair ABCD-2345 [--name] [--scopes].
+func pairCommand(ctx context.Context, keys *auth.Store, pairings *pairing.Store, args []string) error {
+	fs := flag.NewFlagSet("keys pair", flag.ContinueOnError)
+	name := fs.String("name", "", "a label for the key (default: the device name the app sent)")
+	scopes := fs.String("scopes", "read,live,write", "comma-separated: read, live, write, commands")
+	// The code may come before or after the flags (keys pair ABCD-2345 --name "My phone"), and
+	// may be typed with a space, which the shell splits in two: keys pair ABCD 2345.
+	var parts []string
+	for len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		parts, args = append(parts, args[0]), args[1:]
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if len(parts) == 0 {
+		parts = fs.Args()
+	}
+	code := strings.Join(parts, "")
+	if code == "" {
+		// keys pair on its own: ask for the code. Without input (a script, exec -T) this returns
+		// at once instead of waiting.
+		fmt.Fprint(os.Stderr, "Code shown in the app (e.g. ABCD-2345): ")
+		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		code = strings.TrimSpace(line)
+	}
+	if code == "" {
+		return errors.New("usage: keys pair <code shown in the app> [--name NAME] [--scopes read,live,write]")
+	}
+	sc, err := auth.ParseScopes(*scopes)
+	if err != nil {
+		return err
+	}
+	a, err := pairings.Approve(ctx, keys, code, *name, sc)
+	if errors.Is(err, pairing.ErrNotFound) {
+		return fmt.Errorf("no phone is waiting with code %s. A code is valid for one minute: tap \"New code\" in the app and run the new command",
+			strings.TrimSpace(code))
+	}
+	if err != nil {
+		return err
+	}
+	device := a.DeviceName
+	if device == "" {
+		device = "a phone"
+	}
+	from := ""
+	if a.Client != "" {
+		from = " from " + a.Client
+	}
+	fmt.Printf("Paired %s%s (asked %s ago).\nCreated key %q (id %s, scopes %v); the app connects within a few seconds.\n"+
+		"Not you? Revoke it: tesymate-server keys revoke %s\n",
+		device, from, time.Since(a.Requested).Round(time.Second), a.Key.Name, a.Key.ID, a.Key.Scopes, a.Key.ID)
+	return nil
 }
 
 // errDoctorFailed makes main exit non-zero without printing more.
@@ -554,6 +604,8 @@ func buildLimits(cfg config.Config) (*httpapi.Limits, error) {
 	if cfg.RateLimitEnabled {
 		l.PerIP = ratelimit.NewBuckets(cfg.RateLimitIPRate, cfg.RateLimitIPBurst, 0)
 		l.PerKey = ratelimit.NewBuckets(cfg.RateLimitKeyRate, cfg.RateLimitKeyBurst, 0)
+		// Easy pairing needs one code per attempt: five at once, then one every ten seconds.
+		l.Pairing = ratelimit.NewBuckets(0.1, 5, 0)
 	}
 	return l, nil
 }

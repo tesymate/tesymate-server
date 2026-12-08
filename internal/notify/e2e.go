@@ -64,11 +64,17 @@ func ParseDevicePublicKey(s string) ([]byte, error) {
 
 // Seal encrypts plaintext for a device public key and returns the base64url blob.
 func Seal(devicePub, plaintext []byte) (string, error) {
-	return seal(rand.Reader, devicePub, plaintext)
+	return seal(rand.Reader, e2eInfo, devicePub, plaintext)
+}
+
+// SealWithInfo is Seal with another HKDF info string, so blobs made for one purpose (for
+// example easy pairing, "tesymate pair v1") cannot be passed off as another.
+func SealWithInfo(info string, devicePub, plaintext []byte) (string, error) {
+	return seal(rand.Reader, info, devicePub, plaintext)
 }
 
 // seal takes the randomness source so test vectors can be reproduced.
-func seal(rnd io.Reader, devicePub, plaintext []byte) (string, error) {
+func seal(rnd io.Reader, info string, devicePub, plaintext []byte) (string, error) {
 	pub, err := ecdh.X25519().NewPublicKey(devicePub)
 	if err != nil {
 		return "", errBadKey
@@ -85,7 +91,7 @@ func seal(rnd io.Reader, devicePub, plaintext []byte) (string, error) {
 	if _, err := io.ReadFull(rnd, nonce); err != nil {
 		return "", err
 	}
-	key, err := deriveKey(eph, pub)
+	key, err := deriveKey(info, eph, pub)
 	if err != nil {
 		return "", err
 	}
@@ -104,6 +110,11 @@ func seal(rnd io.Reader, devicePub, plaintext []byte) (string, error) {
 // Open decrypts a blob with the device private key (the phone's side; used in tests and by
 // the format document's reference implementation).
 func Open(devicePriv []byte, encoded string) ([]byte, error) {
+	return OpenWithInfo(e2eInfo, devicePriv, encoded)
+}
+
+// OpenWithInfo opens a blob sealed with SealWithInfo.
+func OpenWithInfo(info string, devicePriv []byte, encoded string) ([]byte, error) {
 	blob, err := base64.RawURLEncoding.DecodeString(encoded)
 	if err != nil {
 		return nil, fmt.Errorf("tpe1: %w", err)
@@ -123,7 +134,7 @@ func Open(devicePriv []byte, encoded string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	key, err := hkdfKey(shared, blob[1:33], priv.PublicKey().Bytes())
+	key, err := hkdfKey(info, shared, blob[1:33], priv.PublicKey().Bytes())
 	if err != nil {
 		return nil, err
 	}
@@ -135,17 +146,17 @@ func Open(devicePriv []byte, encoded string) ([]byte, error) {
 	return aead.Open(nil, nonce, blob[33+chacha20poly1305.NonceSizeX:], blob[:33])
 }
 
-func deriveKey(eph *ecdh.PrivateKey, device *ecdh.PublicKey) ([]byte, error) {
+func deriveKey(info string, eph *ecdh.PrivateKey, device *ecdh.PublicKey) ([]byte, error) {
 	shared, err := eph.ECDH(device) // fails on an all-zero result (low-order point)
 	if err != nil {
 		return nil, err
 	}
-	return hkdfKey(shared, eph.PublicKey().Bytes(), device.Bytes())
+	return hkdfKey(info, shared, eph.PublicKey().Bytes(), device.Bytes())
 }
 
-func hkdfKey(shared, ephPub, devicePub []byte) ([]byte, error) {
+func hkdfKey(info string, shared, ephPub, devicePub []byte) ([]byte, error) {
 	salt := bytes.Join([][]byte{ephPub, devicePub}, nil)
-	return hkdf.Key(sha256.New, shared, salt, e2eInfo, chacha20poly1305.KeySize)
+	return hkdf.Key(sha256.New, shared, salt, info, chacha20poly1305.KeySize)
 }
 
 // SealPayload encrypts a PushPayload.

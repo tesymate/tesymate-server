@@ -7,7 +7,7 @@ The contract is [`api/openapi.yaml`](../api/openapi.yaml) (OpenAPI 3.0). This pa
 | | |
 |---|---|
 | Base path | `/v1` |
-| Auth | `Authorization: Bearer tsm_…` on every endpoint except `/v1/health` |
+| Auth | `Authorization: Bearer tsm_…` on every endpoint except `/v1/health` and the two easy-pairing endpoints |
 | Units | Metric/SI: km, km/h, kWh, kW, °C, bar. Convert on the client using `/v1/settings` |
 | Time | UTC, RFC 3339 (`2026-11-16T19:51:34Z`) |
 | Pagination | Keyset: pass the response's `next_cursor` as `?cursor=`; `limit` 1–200 (default 50) |
@@ -23,6 +23,8 @@ The contract is [`api/openapi.yaml`](../api/openapi.yaml) (OpenAPI 3.0). This pa
 | `GET /v1/health` | none | Liveness: `status`, `database`, `mqtt` (503 if the database is down) |
 | `GET /v1/server` | read | Server version and build, TeslaMate schema, release and compatibility, PostgreSQL version and database size, latest releases with `update_available`, feature flags |
 | `GET /v1/me` | read | The calling key: name, scopes, created/last used |
+| `POST /v1/pairings` | none | Easy pairing: send a fresh X25519 `public_key` (and `device_name`), get a one-minute `code` and a secret `id`. Feature `pairing`; see [pairing.md](pairing.md) |
+| `POST /v1/pairings/claim` | none | Poll with `id`: `pending`, then `approved` once with the new API key sealed to the public key; 404 `pairing-not-found` when expired or used |
 | `GET /v1/settings` | read | TeslaMate units and language |
 | `GET /v1/cars` | read | All cars |
 | `GET /v1/cars/{carId}` | read | One car |
@@ -136,6 +138,7 @@ and keep their stored key: a `429` never means the key is wrong.
 |---|---|---|
 | `too-many-auth-failures` | The client address sent too many invalid API keys. Every request from it is refused, with or without a valid key, before any key lookup. A valid key does not lift the block | 10 invalid keys in 10 min block for 15 min; each new block doubles, up to 24 h |
 | `rate-limited` | Too many requests from the address or with the key (token bucket) | Bursts of 200, then 10 per second on average, for each |
+| `rate-limited` on `POST /v1/pairings` | Too many pairing codes from the address | 5 at once, then one every 10 s |
 
 A missing `Authorization` header and a key without a needed scope do not count as invalid keys.
 The live stream counts as one request when it opens. IPv6 clients are grouped by their /64

@@ -17,6 +17,7 @@ type Limits struct {
 	Guard   *ratelimit.Guard   // blocks clients after repeated authentication failures
 	PerIP   *ratelimit.Buckets // request rate per client address
 	PerKey  *ratelimit.Buckets // request rate per API key
+	Pairing *ratelimit.Buckets // new pairing codes per client address (POST /v1/pairings)
 
 	warnOnce sync.Once
 }

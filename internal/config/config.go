@@ -33,7 +33,7 @@ type Config struct {
 	MQTTTLS       bool
 	MQTTNamespace string
 
-	// PublicURL is how phones reach this server; used for pairing QR codes.
+	// PublicURL is how phones reach this server; doctor checks that it answers.
 	PublicURL string
 
 	KeyCacheTTL time.Duration

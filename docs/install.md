@@ -89,15 +89,29 @@ Do not publish ports 5432 (Postgres) or 1883 (Mosquitto) to the internet.
 
 ## Connecting the app
 
-Create one API key per device:
+Each device gets its own API key. There are two ways to give the phone one.
+
+**Easy pairing** (no key to copy). In the app, enter the server address and choose
+**Easy pairing**. The app shows a code that is valid for one minute and the command to run, for
+example:
+
+```bash
+docker compose exec tesymate tesymate-server keys pair ABCD-2345
+```
+
+Tap the command in the app to copy it, run it on the server, and the app connects within a few
+seconds. Run `keys pair` without a code and it asks for one. The key is named after the phone (`--name` sets another name, `--scopes` other scopes).
+If the minute runs out, tap **New code**. How it works: [pairing.md](pairing.md).
+
+**API key**. Create a key and paste it into the app with the server address:
 
 ```bash
 docker compose exec tesymate tesymate-server keys create --name "My iPhone"
 ```
 
-The key is printed once. With `PUBLIC_URL` set (or `--url https://…`), a **QR code** is printed
-as well. Scan it with the phone camera and the app opens and connects by itself. Without it,
-enter the server URL and key in the app manually.
+The key is printed once. (Before this release `keys create` also printed a QR code. Some phone
+cameras sent the code, key included, to a web search, so it was removed; `--url` is still
+accepted and ignored.)
 
 ```bash
 docker compose exec tesymate tesymate-server keys list

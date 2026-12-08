@@ -281,7 +281,7 @@ func CheckPublicURL(raw string) []Result {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return []Result{{name, Warn, "PUBLIC_URL is not set",
-			"Set PUBLIC_URL to the address phones use, e.g. https://tesymate.example.com, to get pairing QR codes."}}
+			"Set PUBLIC_URL to the address phones use, e.g. https://tesymate.example.com, so doctor can check that phones reach it."}}
 	}
 	if !strings.Contains(raw, "://") {
 		return []Result{{name, Fail, "PUBLIC_URL " + raw + " has no scheme", "Write it as https://" + raw + "."}}
