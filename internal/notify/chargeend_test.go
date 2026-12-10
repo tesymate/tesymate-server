@@ -3,7 +3,9 @@ package notify
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -113,5 +115,26 @@ func TestObserveLiveWaitsForChargeSession(t *testing.T) {
 	}
 	if d := got[0].Data; d["charge_id"] != 9.0 || d["efficiency_percent"] != 91.0 || d["duration_minutes"] != 60.0 {
 		t.Fatalf("data %v", d)
+	}
+}
+
+// The engine turns the rated range used into kWh and never passes the range on.
+func TestDriveEnergy(t *testing.T) {
+	ctx := context.Background()
+	d := map[string]any{"distance_km": 26.0, ratedRangeUsedKey: 30.0}
+	e := &Engine{Log: slog.New(slog.DiscardHandler)}
+	if out := e.driveEnergy(ctx, 1, d); out[ratedRangeUsedKey] != nil || out["energy_used_kwh"] != nil || out["distance_km"] != 26.0 {
+		t.Fatalf("no efficiency: %v", out)
+	}
+	e.CarEfficiency = func(context.Context, int32) (float64, bool, error) { return 0.153, true, nil }
+	if out := e.driveEnergy(ctx, 1, d); out[ratedRangeUsedKey] != nil || out["energy_used_kwh"] != 4.6 {
+		t.Fatalf("with efficiency: %v", out)
+	}
+	e.CarEfficiency = func(context.Context, int32) (float64, bool, error) { return 0, false, errors.New("db down") }
+	if out := e.driveEnergy(ctx, 1, d); out["energy_used_kwh"] != nil {
+		t.Fatalf("error: %v", out)
+	}
+	if _, ok := d[ratedRangeUsedKey]; !ok {
+		t.Fatal("input changed")
 	}
 }

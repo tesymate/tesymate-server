@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The drive-finished notification (`drive_summary`) also gives the average speed and the energy
+  used, for example "35.5 km in 41 minutes; avg 52 km/h; 5.2 kWh used; battery down 6%". The
+  energy is the rated range used × the car's efficiency, the way TeslaMate estimates it, and is
+  left out when TeslaMate has no efficiency for the car yet. The event data gains the optional
+  keys `avg_speed_kmh` and `energy_used_kwh`.
+
 ## [1.1.0] - 2026-12-08
 
 Upgrading needs no manual step: the server adds its new table on start. The previous image still

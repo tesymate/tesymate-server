@@ -241,6 +241,9 @@ type Engine struct {
 	// ChargeSession reads the TeslaMate charging process that ended at or around at, for the
 	// details of charge-end messages; nil sends them from the live state alone.
 	ChargeSession func(ctx context.Context, carID int32, at time.Time) (ChargeSession, bool, error)
+	// CarEfficiency reads the car's rated efficiency in kWh per km (TeslaMate's cars.efficiency),
+	// for the energy in drive_summary; nil, false or an error leaves the energy out.
+	CarEfficiency func(ctx context.Context, carID int32) (float64, bool, error)
 	// ChargeSessionWait is the pause between reads while TeslaMate closes the process; default 15 s.
 	ChargeSessionWait time.Duration
 	// Units reads TeslaMate's display units for message values (the only source; the
@@ -369,6 +372,9 @@ func (e *Engine) ObserveLive(ctx context.Context) {
 				go e.dispatchChargeEnd(ctx, ev, cs.Location())
 				continue
 			}
+			if ev.Type == TypeDriveSummary {
+				ev.Data = e.driveEnergy(ctx, ev.CarID, ev.Data)
+			}
 			e.Dispatch(ctx, ev)
 		}
 		if ev, ok := notPluggedIn(id, snap, now, cs); ok {
@@ -378,6 +384,34 @@ func (e *Engine) ObserveLive(ctx context.Context) {
 		e.weeklySummary(ctx, id, now, cs)
 		e.observeLiveSession(ctx, id, snap, now, cs)
 	}
+}
+
+// driveEnergy replaces a drive summary's rated range used with the energy it took
+// (energy_used_kwh, rated range × the car's efficiency, like TeslaMate's drive list). Without
+// the efficiency the energy is left out.
+func (e *Engine) driveEnergy(ctx context.Context, carID int32, d map[string]any) map[string]any {
+	used, ok := num(d[ratedRangeUsedKey])
+	if !ok {
+		return d
+	}
+	out := make(map[string]any, len(d))
+	for k, v := range d {
+		if k != ratedRangeUsedKey {
+			out[k] = v
+		}
+	}
+	if e.CarEfficiency == nil {
+		return out
+	}
+	eff, ok, err := e.CarEfficiency(ctx, carID)
+	if err != nil {
+		e.Log.Warn("notifications: reading the car's efficiency", "err", err)
+		return out
+	}
+	if ok && eff > 0 {
+		out["energy_used_kwh"] = roundTo(used*eff, 1)
+	}
+	return out
 }
 
 // units returns the units messages are written in: TeslaMate's display units, falling

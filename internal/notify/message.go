@@ -136,6 +136,14 @@ func distanceText(km float64, u Units) string {
 	return trimFloat(v) + " " + unit
 }
 
+// speedText writes a whole speed in the owner's unit ("52 km/h", "32 mph").
+func speedText(kmh float64, u Units) string {
+	if u.Length == "mi" {
+		return fmt.Sprintf("%d mph", int(math.Round(kmh/kmPerMile)))
+	}
+	return fmt.Sprintf("%d km/h", int(math.Round(kmh)))
+}
+
 // wholeDistanceText writes a whole distance, with sep between thousands when sep is set
 // ("120,000 km"); pass "" for none.
 func wholeDistanceText(km float64, u Units, sep string) string {
@@ -230,11 +238,17 @@ func RenderUnits(ev Event, carName, lang string, u Units) Message {
 	case TypeDriveSummary:
 		km, _ := num(d["distance_km"])
 		m, _ := num(d["minutes"])
-		used := ""
-		if p, ok := num(d["battery_used_percent"]); ok && p > 0 {
-			used = fmt.Sprintf(x["used"], int(p))
+		extra := ""
+		if v, ok := num(d["avg_speed_kmh"]); ok && v > 0 {
+			extra += fmt.Sprintf(x["avgSpeed"], speedText(v, u))
 		}
-		body = fmt.Sprintf(t.body, distanceText(km, u), int(m), used)
+		if kwh, ok := num(d["energy_used_kwh"]); ok && kwh > 0 {
+			extra += fmt.Sprintf(x["energyUsed"], trimFloat(kwh))
+		}
+		if p, ok := num(d["battery_used_percent"]); ok && p > 0 {
+			extra += fmt.Sprintf(x["used"], int(p))
+		}
+		body = fmt.Sprintf(t.body, distanceText(km, u), int(m), extra)
 	case TypeWeeklySummary:
 		body = fmt.Sprintf(t.body, renderWeekly(d, x, u))
 	case TypeDailySummary:

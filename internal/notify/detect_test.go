@@ -332,3 +332,18 @@ func TestUnhealthyOdometerDrive(t *testing.T) {
 		t.Errorf("re-base: %v", evs)
 	}
 }
+
+// A drive summary carries the average speed and the rated range used (for the engine's energy).
+func TestDriveSummaryData(t *testing.T) {
+	d := NewDetector()
+	d.Observe(1, map[string]any{"state": "online", "odometer_km": 1000.0, "battery_level": 80, "rated_range_km": 400.0}, t0, Params{})
+	d.Observe(1, map[string]any{"state": "driving", "odometer_km": 1000.0, "battery_level": 80, "rated_range_km": 400.0}, t0.Add(time.Minute), Params{})
+	evs := d.Observe(1, map[string]any{"state": "online", "odometer_km": 1026.0, "battery_level": 74, "rated_range_km": 370.0}, t0.Add(31*time.Minute), Params{})
+	if len(evs) != 1 || evs[0].Type != TypeDriveSummary {
+		t.Fatalf("events %v", evs)
+	}
+	got := evs[0].Data
+	if got["avg_speed_kmh"] != 52 || got[ratedRangeUsedKey] != 30.0 || got["battery_used_percent"] != 6 || got["minutes"] != 30 {
+		t.Fatalf("data %v", got)
+	}
+}

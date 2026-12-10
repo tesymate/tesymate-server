@@ -73,7 +73,12 @@ type driveStart struct {
 	at       time.Time
 	odometer float64
 	level    float64
+	rangeKm  float64 // rated range at the start, for the energy used
 }
+
+// ratedRangeUsedKey carries a drive's rated range used from the detector to the engine, which
+// replaces it with energy_used_kwh; it never leaves the server.
+const ratedRangeUsedKey = "rated_range_used_km"
 
 // minDriveKm leaves out moving the car in the driveway.
 const minDriveKm = 1.0
@@ -308,15 +313,26 @@ func (d *Detector) Observe(carID int32, f map[string]any, now time.Time, p Param
 	case driving && t.drive == nil && seen:
 		odo, _ := num(f["odometer_km"])
 		lvl, _ := num(f["battery_level"])
-		t.drive = &driveStart{at: now, odometer: odo, level: lvl}
+		rng, _ := num(f["rated_range_km"])
+		t.drive = &driveStart{at: now, odometer: odo, level: lvl, rangeKm: rng}
 	case !driving && t.drive != nil && f["state"] != nil:
 		start := t.drive
 		t.drive = nil
 		odo, okOdo := num(f["odometer_km"])
 		if okOdo && start.odometer > 0 && odo-start.odometer >= minDriveKm {
-			data := map[string]any{"distance_km": roundTo(odo-start.odometer, 1), "minutes": int(now.Sub(start.at).Minutes())}
+			km, elapsed := odo-start.odometer, now.Sub(start.at)
+			data := map[string]any{"distance_km": roundTo(km, 1), "minutes": int(elapsed.Minutes())}
 			if lvl, ok := num(f["battery_level"]); ok && start.level > 0 {
 				data["battery_used_percent"] = int(start.level - lvl)
+			}
+			// Average speed over the whole drive, stops included, like the live drive notification.
+			if elapsed >= time.Minute {
+				data["avg_speed_kmh"] = int(km/elapsed.Hours() + 0.5)
+			}
+			// The rated range used; the engine turns it into kWh with the car's efficiency, the
+			// way TeslaMate estimates a drive's energy.
+			if rng, ok := num(f["rated_range_km"]); ok && start.rangeKm > 0 && start.rangeKm >= rng {
+				data[ratedRangeUsedKey] = start.rangeKm - rng
 			}
 			emit(TypeDriveSummary, data, "")
 		}
