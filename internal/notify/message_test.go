@@ -87,6 +87,8 @@ func TestRenderMilestoneAndSummaryEvents(t *testing.T) {
 		{Event{Type: TypeOdometerMilestone, Data: map[string]any{"km": 120000}}, "tr", "Araç 120.000 km'yi geçti."},
 		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 35.5, "minutes": 41, "battery_used_percent": 6}}, "en", "35.5 km in 41 minutes; battery down 6%."},
 		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 35.5, "minutes": 41, "battery_used_percent": 6}}, "tr", "41 dakikada 35.5 km, batarya %6 azaldı."},
+		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 35.5, "minutes": 41, "avg_speed_kmh": 52, "energy_used_kwh": 5.2, "battery_used_percent": 6}}, "en", "35.5 km in 41 minutes; avg 52 km/h; 5.2 kWh used; battery down 6%."},
+		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 35.5, "minutes": 41, "avg_speed_kmh": 52, "energy_used_kwh": 5.2, "battery_used_percent": 6}}, "tr", "41 dakikada 35.5 km, ortalama 52 km/h, 5.2 kWh harcandı, batarya %6 azaldı."},
 		{Event{Type: TypePhonePaired, Data: map[string]any{"name": ""}}, "tr", "Bir telefon artık bu sunucudan bildirim alıyor."},
 		{Event{Type: TypeServerUpdated, Data: map[string]any{"from": "v0.1.0", "to": "v0.2.0"}}, "en", "The server now runs v0.2.0 (was v0.1.0)."},
 	} {
@@ -121,6 +123,7 @@ func TestRenderLengthAndTemperatureUnits(t *testing.T) {
 		metric, impl string
 	}{
 		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 16.1, "minutes": 20}}, "16.1 km in 20 minutes.", "10 mi in 20 minutes."},
+		{Event{Type: TypeDriveSummary, Data: map[string]any{"distance_km": 16.1, "minutes": 20, "avg_speed_kmh": 48}}, "16.1 km in 20 minutes; avg 48 km/h.", "10 mi in 20 minutes; avg 30 mph."},
 		{Event{Type: TypeOdometerMilestone, Data: map[string]any{"km": 16093}}, "The car passed 16,093 km.", "The car passed 10,000 mi."},
 		{Event{Type: TypeWeeklySummary, Data: map[string]any{"drives": 3, "distance_km": 1609.0, "charges": 1, "energy_added_kwh": 20.0, "wh_per_km": 150.0}}, "🚗 3 drives · 1,609 km\n⚡ 150 Wh/km\n🔌 1 charge · +20 kWh", "🚗 3 drives · 1,000 mi\n⚡ 241 Wh/mi\n🔌 1 charge · +20 kWh"},
 		{Event{Type: TypeBatteryLow, Data: map[string]any{"battery_level": 15, "rated_range_km": 48.3}}, "The battery is at 15% (48 km) while parked.", "The battery is at 15% (30 mi) while parked."},

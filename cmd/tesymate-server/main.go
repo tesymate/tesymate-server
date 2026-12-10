@@ -335,6 +335,13 @@ func startNotifications(ctx context.Context, cfg config.Config, log *slog.Logger
 		s, err := st.DailyStatus(ctx, carID)
 		return notify.CarStatus{Place: s.Place, ParkedSince: s.ParkedSince, TempsAt: s.TempsAt, InsideC: s.InsideC, OutsideC: s.OutsideC}, err
 	}
+	e.CarEfficiency = func(ctx context.Context, carID int32) (float64, bool, error) {
+		c, err := st.Car(ctx, carID)
+		if err != nil || c.EfficiencyKwhPerKm == nil {
+			return 0, false, err
+		}
+		return *c.EfficiencyKwhPerKm, true, nil
+	}
 	e.ChargeSession = func(ctx context.Context, carID int32, at time.Time) (notify.ChargeSession, bool, error) {
 		c, ok, err := st.LatestChargeSession(ctx, carID, at)
 		return notify.ChargeSession{ID: c.ID, Start: c.Start, End: c.End, StartLevel: c.StartLevel, AddedKwh: c.AddedKwh, UsedKwh: c.UsedKwh}, ok, err
