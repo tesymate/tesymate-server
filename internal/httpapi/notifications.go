@@ -40,7 +40,8 @@ func (n *Notifications) features() []string {
 	}
 	f := []string{"notifications", "notify_channels", "notify_params_schema", "notify_channel_draft_test", "notify_channels_all_events", "notify_charge_details", "notify_per_car"}
 	if n.Relay != nil {
-		f = append(f, "encrypted_push")
+		// live_activity: iPhones that declare the capability get the iOS Live Activity.
+		f = append(f, "encrypted_push", "live_activity")
 	}
 	return f
 }

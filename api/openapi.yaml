@@ -1848,7 +1848,10 @@ components:
             settings; channel `events` is always empty and ignored), `notify_charge_details` (charge-end messages
             carry the charging process: `charge_id`, start and end, duration, energy, efficiency), `notify_params_schema` (`param_defs` in `GET /v1/notifications`: threshold
             definitions), `encrypted_push` (pairing phones for end-to-end encrypted relay
-            notifications; missing when the owner turned the relay off), `year_review_story`
+            notifications; missing when the owner turned the relay off), `live_activity` (iPhones
+            that declare the `live_activity` capability get the iOS Live Activity of a charge or
+            drive; its values pass the relay unencrypted, so apps declare it only after the owner
+            agreed; missing when the relay is off), `year_review_story`
             (the story fields of `GET /v1/cars/{carId}/year-review`: `daily_km`,
             `monthly_wh_per_km`, `monthly_parked_km`, charging split, records and top places), `accel_runs`
             (`/v1/cars/{carId}/accel-runs`: timed 0-100 km/h runs), `accel_live` (the server times
@@ -3218,8 +3221,10 @@ components:
           items: { type: string, maxLength: 32 }
           description: |
             What this app version can handle (open list): `live_session` for the ongoing charge and
-            drive notification on Android. Apps send it again whenever it changes; the
-            server keeps what the last registration sent. Older apps send nothing.
+            drive notification on Android; `live_activity` for the iOS Live Activity, sent only
+            while the owner has it turned on (feature `live_activity`). Apps send it again whenever
+            it changes, also to drop one; the server keeps what the last registration sent. Older
+            apps send nothing.
 
     NotificationDeviceRegistration:
       type: object

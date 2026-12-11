@@ -36,10 +36,12 @@ type Relay struct {
 	registered bool
 }
 
-// RelayMessage is one encrypted message for one device.
+// RelayMessage is one message for one device: an encrypted event, or the plain-text Live
+// Activity content (live_activity events only, see liveactivity.go).
 type RelayMessage struct {
-	DeviceHandle string `json:"device_handle"`
-	Ciphertext   string `json:"ciphertext"`
+	DeviceHandle string            `json:"device_handle"`
+	Ciphertext   string            `json:"ciphertext,omitempty"`
+	LiveActivity *LiveActivityPush `json:"live_activity,omitempty"`
 }
 
 // Delivery results the relay reports per device. The list is open; unknown values count as

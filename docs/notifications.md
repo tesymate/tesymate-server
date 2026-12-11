@@ -128,9 +128,35 @@ and a 5-minute TTL (an hour for the end), so an offline phone only gets the newe
 
 They go only to phones whose app declared the `live_session` capability when pairing
 (`capabilities` in `POST /v1/notifications/devices`): older apps would post every update as a
-new notification. iOS gets none: a Live Activity is updated by an unencrypted push, which the
-privacy model does not allow (tesymate-relay `docs/design.md`, "Open questions"). Direct
-channels never get them.
+new notification. Direct channels never get them.
+
+### Live Activity (iOS)
+
+iPhones get the same session as a Live Activity on the lock screen and in the Dynamic Island
+(feature `live_activity`, iOS 17.2 or later). iOS draws a Live Activity straight from the push,
+with no app code to decrypt it, so **these pushes are not end-to-end encrypted**: the Tesymate
+relay and Apple see the values. That is why it is opt-in twice: the owner turns it on in the app
+after a notice that says so, and only then does the app declare the `live_activity` capability
+when pairing (it pairs again without it when the owner turns it off). The `live_session` switch
+in the notification settings turns both off.
+
+What a push carries (relay event type `live_activity`, one message per phone with a
+`live_activity` object instead of a ciphertext):
+
+| Field | Content |
+|---|---|
+| `event` | `start` (the session's first update), `update`, `end` |
+| `key` | The TeslaMate car ID; a charge and the drive after it share one activity |
+| `content_state` | Numbers and Unix times only, never text: `kind` (`charge`, `drive`), `started_at`, `battery_level`; while charging `charge_limit_soc`, `charger_power_kw`, `charge_energy_added_kwh`, `finish_at`; while driving `distance_km`, `avg_speed_kmh`, `rated_range_km` and, with navigation, `arrive_at`, `distance_to_arrival_km`, `energy_at_arrival_percent`, `traffic_delay_min`; `ended` on the end; `length_unit: "mi"` when TeslaMate uses miles (distances stay in km) |
+| `attributes` | `car_id`, on a start only |
+| `alert` | On a start only: "Tesymate" and the session line without the car name ("Charging · 62%") |
+| `stale_date`, `dismissal_date` | When iOS greys out old values (10 minutes for a charge, 3 for a drive) and removes the card after the end (10 minutes) |
+
+Never sent: the car name, the destination, the position, anything else from the car. The relay
+starts a new activity (with the phone's push-to-start token) only on a `start`, so a card the
+owner swiped away is not brought back by the next refresh. Only `unregistered` and `not_linked`
+results are acted on: any other result, such as a phone without a running activity or an older
+relay that does not know the type, leaves the phone's delivery status alone.
 
 ### Thresholds
 

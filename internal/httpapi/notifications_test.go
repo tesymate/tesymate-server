@@ -60,7 +60,7 @@ func TestNotificationFeatures(t *testing.T) {
 		t.Errorf("no relay: %v", f)
 	}
 	s, _ = notifyServer(t, true)
-	if f := s.Notify.features(); strings.Join(f, ",") != "notifications,notify_channels,notify_params_schema,notify_channel_draft_test,notify_channels_all_events,notify_charge_details,notify_per_car,encrypted_push" {
+	if f := s.Notify.features(); strings.Join(f, ",") != "notifications,notify_channels,notify_params_schema,notify_channel_draft_test,notify_channels_all_events,notify_charge_details,notify_per_car,encrypted_push,live_activity" {
 		t.Errorf("relay: %v", f)
 	}
 	w := ncall(t, (&Server{}).GetNotificationSettings, http.MethodGet, "")

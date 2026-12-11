@@ -13,9 +13,9 @@ import (
 // keep one ongoing notification up to date. Updates are ordinary end-to-end encrypted relay
 // events of type live_session: the phone decrypts each one and replaces the notification.
 //
-// They go only to devices that registered the CapLiveSession capability. Older apps would post
-// every update as a new notification, and iOS shows pushes as they arrive (an iOS Live Activity
-// would need an unencrypted payload, so it waits; tesymate-relay design.md, "Open questions").
+// They go only to devices that registered the CapLiveSession capability: older apps would post
+// every update as a new notification. iPhones whose owner turned it on get the same session as a
+// Live Activity instead, which iOS can only draw from an unencrypted push (liveactivity.go).
 // Direct channels never get them: a Telegram message a minute is not a notification.
 
 // CapLiveSession is the device capability for ongoing session notifications.
@@ -40,6 +40,10 @@ type liveState struct {
 	since    time.Time
 	lastSent time.Time
 	odometer float64 // at the start of a drive
+	// started: this session's first update is still to be sent (a Live Activity start).
+	started bool
+	// last is the newest update's data, for the Live Activity's final state.
+	last map[string]any
 }
 
 // liveKind is what the car is doing now: charge, drive or "".
@@ -73,7 +77,7 @@ func (e *Engine) observeLiveSession(ctx context.Context, carID int32, f map[stri
 	case kind == "":
 	case s == nil || s.kind != kind:
 		odo, _ := num(f["odometer_km"])
-		s = &liveState{kind: kind, since: now, odometer: odo}
+		s = &liveState{kind: kind, since: now, odometer: odo, started: true}
 		e.live[carID] = s
 		send = true
 	default:
@@ -83,12 +87,13 @@ func (e *Engine) observeLiveSession(ctx context.Context, carID int32, f map[stri
 		}
 		send = now.Sub(s.lastSent) >= every
 	}
+	var first bool
+	var data map[string]any
 	if send {
 		s.lastSent = now
-	}
-	var snapshot liveState
-	if s != nil {
-		snapshot = *s
+		first, s.started = s.started, false
+		data = liveData(*s, f, now)
+		s.last = data
 	}
 	e.mu.Unlock()
 
@@ -98,9 +103,18 @@ func (e *Engine) observeLiveSession(ctx context.Context, carID int32, f map[stri
 	switch {
 	case ended != nil:
 		e.sendLive(ctx, carID, now, map[string]any{"kind": ended.kind, "ended": true}, Message{}, liveEndTTL)
+		last := ended.last
+		if last == nil {
+			last = map[string]any{"kind": ended.kind, "started_at": ended.since.Unix()}
+		}
+		e.sendLiveActivity(ctx, carID, LiveActivityEnd, last, st, now)
 	case send:
-		data := liveData(snapshot, f, now)
 		e.sendLive(ctx, carID, now, data, RenderLive(data, e.carName(ctx, carID), st.Language, st.Location(), now), liveTTL)
+		event := LiveActivityUpdate
+		if first {
+			event = LiveActivityStart
+		}
+		e.sendLiveActivity(ctx, carID, event, data, st, now)
 	}
 }
 

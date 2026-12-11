@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- iOS Live Activity: an iPhone whose owner turned it on in the app gets a running charge or drive
+  on the lock screen and in the Dynamic Island. iOS draws it from the push itself, so these pushes
+  carry their numbers **unencrypted** through the relay and Apple: battery, target, power, energy,
+  finish and arrival time, distance, speed, range. Never the car name, the destination or a
+  position. Sent only to phones that declare the new `live_activity` capability; feature
+  `live_activity` in `GET /v1/server`. See
+  [docs/notifications.md](docs/notifications.md#live-activity-ios).
+
 ### Changed
 
 - The drive-finished notification (`drive_summary`) also gives the average speed and the energy
