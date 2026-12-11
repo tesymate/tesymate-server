@@ -100,7 +100,7 @@ func TestRelaySendReregisters(t *testing.T) {
 	id, key, _ := NewIdentity()
 	srv, regs := fakeRelay(t, key.Public().(ed25519.PublicKey))
 	r := &Relay{BaseURL: srv.URL, ServerID: id, Key: key}
-	res, err := r.Send(context.Background(), "e1", TypeTest, []RelayMessage{{"dh", "ct"}, {"gone", "ct"}})
+	res, err := r.Send(context.Background(), "e1", TypeTest, []RelayMessage{{DeviceHandle: "dh", Ciphertext: "ct"}, {DeviceHandle: "gone", Ciphertext: "ct"}})
 	if err != nil {
 		t.Fatal(err)
 	}
