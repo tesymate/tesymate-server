@@ -56,6 +56,19 @@ func TestEmptyPayloadClearsValue(t *testing.T) {
 	}
 }
 
+func TestEmptyPayloadKeepsChargeLimit(t *testing.T) {
+	h := NewHub()
+	h.HandleMessage("teslamate/cars/1/charge_limit_soc", "80")
+	h.HandleMessage("teslamate/cars/1/charge_limit_soc", "")
+	if snap, _ := h.Snapshot(1); snap["charge_limit_soc"] != 80 {
+		t.Fatalf("expected the last charge limit kept, got %v", snap["charge_limit_soc"])
+	}
+	h.HandleMessage("teslamate/cars/1/charge_limit_soc", "90")
+	if snap, _ := h.Snapshot(1); snap["charge_limit_soc"] != 90 {
+		t.Fatalf("expected the new charge limit, got %v", snap["charge_limit_soc"])
+	}
+}
+
 func TestLocationAndRouteJSON(t *testing.T) {
 	h := NewHub()
 	h.HandleMessage("teslamate/cars/1/location", `{"latitude":39.96,"longitude":32.95}`)

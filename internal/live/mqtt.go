@@ -187,8 +187,17 @@ func (h *Hub) HandleMQTT(topic, payload string, retained bool) {
 	if !ok {
 		return
 	}
+	if v == nil && keepOnClear[f.key] {
+		return
+	}
 	h.Set(int32(id), f.key, v)
 }
+
+// keepOnClear are fields whose last value is kept when TeslaMate clears them with an empty
+// payload. TeslaMate publishes only on change, and clears charge_limit_soc when an API call
+// returns no charge state (Tesla API timeouts); the limit then stayed unknown until the next
+// change, and the charge notification lost its battery bar. A real new limit still replaces it.
+var keepOnClear = map[string]bool{"charge_limit_soc": true}
 
 type MQTTConfig struct {
 	Host, Username, Password, Namespace string
