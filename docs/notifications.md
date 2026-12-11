@@ -147,7 +147,7 @@ What a push carries (relay event type `live_activity`, one message per phone wit
 |---|---|
 | `event` | `start` (the session's first update), `update`, `end` |
 | `key` | The TeslaMate car ID; a charge and the drive after it share one activity |
-| `content_state` | Numbers and Unix times only, never text: `kind` (`charge`, `drive`), `started_at`, `battery_level`; while charging `charge_limit_soc`, `charger_power_kw`, `charge_energy_added_kwh`, `finish_at`; while driving `distance_km`, `avg_speed_kmh`, `rated_range_km` and, with navigation, `arrive_at`, `distance_to_arrival_km`, `energy_at_arrival_percent`, `traffic_delay_min`; `ended` on the end |
+| `content_state` | Numbers and Unix times only, never text: `kind` (`charge`, `drive`), `started_at`, `battery_level`; while charging `charge_limit_soc`, `charger_power_kw`, `charge_energy_added_kwh`, `finish_at`; while driving `distance_km`, `avg_speed_kmh`, `rated_range_km` and, with navigation, `arrive_at`, `distance_to_arrival_km`, `energy_at_arrival_percent`, `traffic_delay_min`; `ended` on the end; `length_unit: "mi"` when TeslaMate uses miles (distances stay in km) |
 | `attributes` | `car_id`, on a start only |
 | `alert` | On a start only: "Tesymate" and the session line without the car name ("Charging · 62%") |
 | `stale_date`, `dismissal_date` | When iOS greys out old values (10 minutes for a charge, 3 for a drive) and removes the card after the end (10 minutes) |

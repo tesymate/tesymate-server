@@ -120,6 +120,10 @@ func (e *Engine) sendLiveActivity(ctx context.Context, carID int32, event string
 		return
 	}
 	state := liveActivityState(data, now)
+	// Values stay in km; the card converts them when TeslaMate is set to miles.
+	if e.units(ctx).Length == "mi" {
+		state["length_unit"] = "mi"
+	}
 	push := LiveActivityPush{Event: event, Key: fmt.Sprint(carID), ContentState: state}
 	stale := liveActivityChargeStale
 	if state["kind"] == LiveDrive {

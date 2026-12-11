@@ -107,6 +107,15 @@ func TestLiveActivity(t *testing.T) {
 		t.Errorf("end: %+v (ttl %d)", end, la[3].TTL)
 	}
 
+	if _, ok := cs["length_unit"]; ok {
+		t.Errorf("length unit without miles: %v", cs)
+	}
+	e.Units = func(context.Context) (Units, error) { return Units{Length: "mi"}, nil }
+	e.sendLiveActivity(ctx, 7, LiveActivityUpdate, map[string]any{"kind": LiveDrive, "distance_km": 16.1}, settings, t0)
+	if got := calls(); got[len(got)-1].Messages[0].LiveActivity.ContentState["length_unit"] != "mi" {
+		t.Errorf("miles: %+v", got[len(got)-1].Messages[0].LiveActivity)
+	}
+
 	// The live switch turns it off too.
 	settings.SetEnabled(TypeLiveSession, false)
 	n := len(calls())
