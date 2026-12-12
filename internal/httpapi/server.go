@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -17,6 +16,7 @@ import (
 	"github.com/tesymate/tesymate-server/internal/api"
 	"github.com/tesymate/tesymate-server/internal/auth"
 	"github.com/tesymate/tesymate-server/internal/live"
+	"github.com/tesymate/tesymate-server/internal/problems"
 	"github.com/tesymate/tesymate-server/internal/store"
 	"github.com/tesymate/tesymate-server/internal/versions"
 )
@@ -778,7 +778,7 @@ func problem(w http.ResponseWriter, code int, slug, detail string) {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(api.Problem{
-		Type:   fmt.Sprintf("https://tesymate.app/problems/%s", slug),
+		Type:   problems.Type(slug),
 		Title:  http.StatusText(code),
 		Status: code,
 		Detail: &detail,
