@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Problem `type` URIs now use the project's domain: `https://tesymate.com/problems/<slug>` instead
+  of `https://tesymate.app/problems/<slug>`. The slug is unchanged, and clients match on the slug.
+
 - The drive-finished notification (`drive_summary`) also gives the average speed and the energy
   used, for example "35.5 km in 41 minutes; avg 52 km/h; 5.2 kWh used; battery down 6%". The
   energy is the rated range used × the car's efficiency, the way TeslaMate estimates it, and is

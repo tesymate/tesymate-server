@@ -1759,7 +1759,7 @@ components:
       type: object
       required: [type, title, status]
       properties:
-        type: { type: string, example: "https://tesymate.app/problems/not-found" }
+        type: { type: string, example: "https://tesymate.com/problems/not-found" }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }

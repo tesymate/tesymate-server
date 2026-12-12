@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/tesymate/tesymate-server/internal/problems"
 )
 
 func TestNewIdentity(t *testing.T) {
@@ -73,7 +75,7 @@ func fakeRelay(t *testing.T, pub ed25519.PublicKey) (*httptest.Server, *atomic.I
 			if !known {
 				w.Header().Set("Content-Type", "application/problem+json")
 				w.WriteHeader(401)
-				_, _ = w.Write([]byte(`{"type":"https://tesymate.app/problems/unknown-server","detail":"register first"}`))
+				_, _ = w.Write([]byte(`{"type":"` + problems.Type("unknown-server") + `","detail":"register first"}`))
 				return
 			}
 			var in struct {
