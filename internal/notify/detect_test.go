@@ -104,6 +104,27 @@ func TestTirePressure(t *testing.T) {
 	})
 }
 
+// A tire already below the threshold when the server starts is a baseline, not news: the
+// restart after every server release must not repeat the alert. tpms_bar is not persisted, so
+// it may arrive after the first snapshot.
+func TestTirePressureBaselineAfterRestart(t *testing.T) {
+	bars := func(rr float64) map[string]any {
+		return map[string]any{"tpms_bar": map[string]any{"fl": 2.9, "fr": 2.9, "rl": 2.9, "rr": rr}}
+	}
+	p := Params{"tire_pressure_min_bar": 2.5}
+	run(t, p, bars(2.3), []step{
+		{0, nil, nil},
+		{time.Minute, bars(2.2), nil},
+		{2 * time.Minute, bars(2.7), nil},
+		{3 * time.Minute, bars(2.3), []string{TypeTirePressureLow}},
+	})
+	run(t, p, map[string]any{"state": "asleep"}, []step{
+		{0, nil, nil},
+		{time.Minute, bars(2.3), nil},
+		{2 * time.Minute, bars(2.2), nil},
+	})
+}
+
 func TestCarUpdateKeyedByVersion(t *testing.T) {
 	d := NewDetector()
 	evs := d.Observe(3, map[string]any{"update_available": true, "update_version": "2026.44.1"}, t0, Params{})
