@@ -56,6 +56,10 @@ type carTrack struct {
 
 	tpmsWarn map[string]bool // wheels whose warning was already reported
 	tpmsLow  map[string]bool // wheels already reported below the owner's threshold
+	// tpmsBar holds the wheels whose pressure has been seen since the server started. The first
+	// reading is a baseline: tpms_bar is not persisted, so it may arrive after the first
+	// snapshot, and a tire already low before a restart is not news (the daily summary has it).
+	tpmsBar map[string]bool
 
 	drainKnown bool
 	drainLevel int // battery level at the start of the current parking window
@@ -128,7 +132,7 @@ func (d *Detector) Observe(carID int32, f map[string]any, now time.Time, p Param
 	defer d.mu.Unlock()
 	t, seen := d.cars[carID]
 	if !seen {
-		t = &carTrack{tpmsWarn: map[string]bool{}, tpmsLow: map[string]bool{}, odoIndex: -1}
+		t = &carTrack{tpmsWarn: map[string]bool{}, tpmsLow: map[string]bool{}, tpmsBar: map[string]bool{}, odoIndex: -1}
 		d.cars[carID] = t
 	}
 	var out []Event
@@ -352,6 +356,11 @@ func (d *Detector) Observe(carID int32, f map[string]any, now time.Time, p Param
 
 		bar, ok := bars[w].(float64)
 		if !ok || minBar <= 0 || bar <= 0 {
+			continue
+		}
+		if !t.tpmsBar[w] {
+			t.tpmsBar[w] = true
+			t.tpmsLow[w] = bar < minBar
 			continue
 		}
 		switch {
