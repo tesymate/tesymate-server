@@ -1,0 +1,138 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+env:
+  GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/tesymate-server
+  # Docker Hub is used when the DOCKERHUB_USERNAME / DOCKERHUB_TOKEN secrets exist.
+  DOCKERHUB_IMAGE: docker.io/tesymate/tesymate
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # A disposable database, so make test also runs the *_db_test.go tests.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      TESYMATE_TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: make check-generated
+      - run: make lint
+      - run: make test
+
+  # Runs the server against the oldest and newest supported TeslaMate releases (store.go:
+  # MinSchemaVersion / MaxTestedSchemaVers). The official image migrates an empty database, the
+  # resulting schema must match the committed dump, then tesymate migrations and every read
+  # query run against it. When raising the newest version, add it to internal/versions,
+  # run scripts/teslamate-schema.sh <version> and commit the dump.
+  teslamate-schema:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        teslamate: ["2.1.0", "4.5.0"]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      TESYMATE_TESLAMATE_SCHEMA_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - name: Migrate an empty database with teslamate/teslamate:${{ matrix.teslamate }}
+        run: scripts/teslamate-schema.sh "${{ matrix.teslamate }}"
+      - name: Schema dump is up to date
+        run: git diff --exit-code -- "testdata/teslamate-schema/${{ matrix.teslamate }}.sql"
+      - name: Load the schema
+        run: psql "$TESYMATE_TESLAMATE_SCHEMA_DATABASE_URL" -q -v ON_ERROR_STOP=1 -f "testdata/teslamate-schema/${{ matrix.teslamate }}.sql"
+      - name: Server queries against TeslaMate ${{ matrix.teslamate }}
+        run: go test -count=1 -run TestTeslaMateSchema -v ./internal/store/
+
+  docker:
+    needs: [test, teslamate-schema]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 } # git describe for the version string
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_TOKEN != ''
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - id: images
+        run: |
+          {
+            echo "list<<EOF"
+            echo "$GHCR_IMAGE"
+            if [ -n "$DOCKERHUB_TOKEN" ]; then echo "$DOCKERHUB_IMAGE"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.images.outputs.list }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+      - id: version
+        run: |
+          {
+            echo "value=$(git describe --tags --always)"
+            echo "commit=$(git rev-parse --short=12 HEAD)"
+            echo "date=$(git log -1 --format=%cI)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.value }}
+            COMMIT=${{ steps.version.outputs.commit }}
+            BUILD_DATE=${{ steps.version.outputs.date }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: peter-evans/dockerhub-description@v4
+        if: github.ref == 'refs/heads/main' && env.DOCKERHUB_TOKEN != ''
+        # Needs a Docker Hub token with "Read, Write, Delete" access; image publishing does not.
+        continue-on-error: true
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+          repository: tesymate/tesymate
+          short-description: Self-hosted API next to TeslaMate for the Tesymate apps
+          readme-filepath: ./README.md

@@ -1,0 +1,5 @@
+/bin/
+.env
+*.local.yml
+.DS_Store
+.idea/
