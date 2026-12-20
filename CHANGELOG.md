@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
 ### Added
 
 - `GET /v1/health` names the server: `"service": "tesymate"`. Clients without an API key, such as
@@ -18,5 +20,6 @@ Installations that ran a pre-release server have to set up Tesymate's own schema
 server, run `DROP SCHEMA tesymate CASCADE;` in TeslaMate's database and start it again. TeslaMate's
 data is not affected. API keys, tags, notes and notification settings are created again.
 
-[Unreleased]: https://github.com/tesymate/tesymate-server/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tesymate/tesymate-server/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tesymate/tesymate-server/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tesymate/tesymate-server/releases/tag/v1.0.0
