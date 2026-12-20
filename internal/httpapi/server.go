@@ -53,13 +53,26 @@ var _ api.ServerInterface = (*Server)(nil)
 func (s *Server) GetHealth(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	h := api.Health{Status: api.HealthStatusOk, Database: api.HealthDatabaseOk, Mqtt: api.HealthMqttDisabled}
-	if err := s.Store.Ping(ctx); err != nil {
+	dbErr := s.Store.Ping(ctx)
+	mqttEnabled, mqttConnected := s.MQTT != nil, s.MQTT != nil && s.MQTT.Connected()
+	h, code := health(dbErr, mqttEnabled, mqttConnected)
+	writeJSON(w, code, h)
+}
+
+// healthService names this server in GET /v1/health, for clients that have no key yet.
+const healthService = "tesymate"
+
+// health builds the GET /v1/health answer: 503 only when the database is down, since nothing
+// works without it; a broker that is down only degrades live data.
+func health(dbErr error, mqttEnabled, mqttConnected bool) (api.Health, int) {
+	service := healthService
+	h := api.Health{Service: &service, Status: api.HealthStatusOk, Database: api.HealthDatabaseOk, Mqtt: api.HealthMqttDisabled}
+	if dbErr != nil {
 		h.Database, h.Status = api.HealthDatabaseDown, api.HealthStatusDegraded
 	}
-	if s.MQTT != nil {
+	if mqttEnabled {
 		h.Mqtt = api.HealthMqttOk
-		if !s.MQTT.Connected() {
+		if !mqttConnected {
 			h.Mqtt, h.Status = api.HealthMqttDown, api.HealthStatusDegraded
 		}
 	}
@@ -67,7 +80,7 @@ func (s *Server) GetHealth(w http.ResponseWriter, r *http.Request) {
 	if h.Database == api.HealthDatabaseDown {
 		code = http.StatusServiceUnavailable
 	}
-	writeJSON(w, code, h)
+	return h, code
 }
 
 func (s *Server) GetServerInfo(w http.ResponseWriter, r *http.Request) {

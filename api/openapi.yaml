@@ -1768,6 +1768,13 @@ components:
       type: object
       required: [status, database, mqtt]
       properties:
+        service:
+          type: string
+          example: tesymate
+          description: |
+            Always `tesymate`, so a client can tell this server from anything else that answers at
+            an address (TeslaMate, Grafana, another service) before it has an API key. Servers
+            before 1.1.0 do not send it; clients then recognise the other fields.
         status: { type: string, enum: [ok, degraded] }
         database: { type: string, enum: [ok, down] }
         mqtt: { type: string, enum: [ok, down, disabled] }
