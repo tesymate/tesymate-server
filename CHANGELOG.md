@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `GET /v1/health` names the server: `"service": "tesymate"`. Clients without an API key, such as
+  the app's connect screen, can tell Tesymate from TeslaMate, Grafana or anything else at an address.
+
 ## [1.0.0] - 2026-12-14
 
 First public release.
