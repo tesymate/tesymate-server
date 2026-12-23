@@ -33,7 +33,7 @@ var (
 // newer ones are probably fine but untested.
 const (
 	MinSchemaVersion    int64 = 20250613133700
-	MaxTestedSchemaVers int64 = 20261102130000
+	MaxTestedSchemaVers int64 = 20261208120000
 )
 
 type Store struct {

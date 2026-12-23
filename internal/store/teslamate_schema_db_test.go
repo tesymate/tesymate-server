@@ -19,7 +19,7 @@ import (
 // TeslaMate releases (.github/workflows/ci.yml, job teslamate-schema). Locally:
 //
 //	docker run -d --name tm-schema-test -e POSTGRES_PASSWORD=test -p 55433:5432 postgres:17-alpine
-//	psql postgres://postgres:test@localhost:55433/postgres -v ON_ERROR_STOP=1 -f testdata/teslamate-schema/4.5.0.sql
+//	psql postgres://postgres:test@localhost:55433/postgres -v ON_ERROR_STOP=1 -f testdata/teslamate-schema/4.6.0.sql
 //	TESYMATE_TESLAMATE_SCHEMA_DATABASE_URL=postgres://postgres:test@localhost:55433/postgres \
 //	  go test ./internal/store/ -run TestTeslaMateSchema
 //

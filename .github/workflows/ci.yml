@@ -41,10 +41,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teslamate: ["2.1.0", "4.5.0"]
+        # postgres is the version the server queries run on. The dumps always come from the
+        # PostgreSQL in scripts/teslamate-schema.sh, so they do not depend on it.
+        include:
+          - { teslamate: "2.1.0", postgres: "17" }
+          - { teslamate: "4.6.0", postgres: "17" }
+          - { teslamate: "4.6.0", postgres: "19" }
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:${{ matrix.postgres }}-alpine
         env: { POSTGRES_PASSWORD: test }
         ports: ["5432:5432"]
         options: >-
