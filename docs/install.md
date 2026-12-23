@@ -17,7 +17,7 @@ It needs read access to TeslaMate's PostgreSQL database and (optionally) its Mos
 
 | | |
 |---|---|
-| TeslaMate | 2.1.0 or newer; tested up to 4.5.0 (the server reports compatibility at `/v1/server`) |
+| TeslaMate | 2.1.0 or newer; tested up to 4.6.0 (the server reports compatibility at `/v1/server`) |
 | Architecture | `linux/amd64` or `linux/arm64` (64-bit Raspberry Pi OS) |
 | Memory | ~20 MB |
 | Image | `tesymate/tesymate` on Docker Hub, also `ghcr.io/tesymate/tesymate-server` |

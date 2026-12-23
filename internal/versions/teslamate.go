@@ -33,6 +33,7 @@ var teslaMateReleases = []teslaMateRelease{
 	{"4.3.0", 20260808090000},
 	{"4.4.0", 20261014120000},
 	{"4.5.0", 20261102130000},
+	{"4.6.0", 20261208120000},
 }
 
 // TeslaMateVersion returns the range of known releases that ship exactly this

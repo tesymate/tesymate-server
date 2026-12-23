@@ -53,7 +53,7 @@ func TestTeslaMateResult(t *testing.T) {
 		t.Errorf("newer: %+v", r)
 	}
 	r := TeslaMateResult(store.MaxTestedSchemaVers)
-	if r.Status != OK || !strings.Contains(r.Message, "TeslaMate 4.5.0") {
+	if r.Status != OK || !strings.Contains(r.Message, "TeslaMate 4.6.0") {
 		t.Errorf("supported: %+v", r)
 	}
 }

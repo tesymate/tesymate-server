@@ -5,7 +5,7 @@
 # newest supported TeslaMate releases and fails when they differ from the committed files, so
 # schema drift between versions shows up in diffs.
 #
-#   scripts/teslamate-schema.sh 2.1.0 4.5.0
+#   scripts/teslamate-schema.sh 2.1.0 4.6.0
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
