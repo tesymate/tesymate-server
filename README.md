@@ -3,6 +3,17 @@
 Self-hosted API that runs next to [TeslaMate](https://github.com/teslamate-org/teslamate)
 and serves its data to the Tesymate apps (iOS, Android, Web).
 
+> This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.
+>
+> Tesymate is not affiliated with, endorsed by or sponsored by Tesla, Inc. Tesla is a trademark of Tesla, Inc.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/car.png" width="200" alt="Car status in the Tesymate app">
+  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/timeline.png" width="200" alt="Timeline of drives and charges">
+  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/charging.png" width="200" alt="Charge details">
+  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/stats.png" width="200" alt="Statistics">
+</p>
+
 - Reads TeslaMate's PostgreSQL database **read-only**; its own tables live in a separate `tesymate` schema.
 - Bridges TeslaMate's MQTT topics to clients as **Server-Sent Events** — Mosquitto never needs to be exposed.
 - Named, revocable, scoped **API keys** (`read`, `live`, `write`, `commands`), stored as SHA-256 hashes.
