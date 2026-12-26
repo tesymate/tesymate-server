@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Tesymate サーバーのアップデート",
-      "body": "Tesymate サーバー %s が公開されました。"
+      "title": "TesyMate サーバーのアップデート",
+      "body": "TesyMate サーバー %s が公開されました。"
     },
     "server_updated": {
-      "title": "Tesymate サーバーを更新しました",
+      "title": "TesyMate サーバーを更新しました",
       "body": "サーバーは %s で動作しています（以前は %s）。"
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "TeslaMate の更新が必要です",
-      "body": "お使いの TeslaMate は Tesymate に必要な %s より古いバージョンです。"
+      "body": "お使いの TeslaMate は TesyMate に必要な %s より古いバージョンです。"
     },
     "test": {
-      "title": "Tesymate テスト",
+      "title": "TesyMate テスト",
       "body": "サーバーからの通知は正常に動作しています。"
     },
     "tire_pressure_low": {

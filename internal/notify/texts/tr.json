@@ -206,12 +206,12 @@
       "title": "Nöbetçi Modu"
     },
     "server_update_available": {
-      "body": "Tesymate sunucusu %s çıktı.",
-      "title": "Tesymate sunucu güncellemesi"
+      "body": "TesyMate sunucusu %s çıktı.",
+      "title": "TesyMate sunucu güncellemesi"
     },
     "server_updated": {
       "body": "Sunucu artık %s sürümünde (önceki: %s).",
-      "title": "Tesymate sunucusu güncellendi"
+      "title": "TesyMate sunucusu güncellendi"
     },
     "supercharger_idle": {
       "body": "Şarj %d dakika önce bitti ve araç hâlâ takılı%s. Bekleme ücreti alınabilir.",
@@ -226,12 +226,12 @@
       "title": "TeslaMate güncellemesi"
     },
     "teslamate_update_required": {
-      "body": "TeslaMate sürümünüz Tesymate'in ihtiyaç duyduğu %s sürümünden eski.",
+      "body": "TeslaMate sürümünüz TesyMate'in ihtiyaç duyduğu %s sürümünden eski.",
       "title": "TeslaMate güncellenmeli"
     },
     "test": {
       "body": "Sunucunuzdan bildirimler çalışıyor.",
-      "title": "Tesymate deneme"
+      "title": "TesyMate deneme"
     },
     "tire_pressure_low": {
       "body": "Lastik basıncını kontrol edin: %s.",

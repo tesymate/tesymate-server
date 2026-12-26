@@ -2,7 +2,7 @@
 
 - Status: implemented, 2026-12-08 (feature `pairing`)
 - Implementations: this server, `internal/pairing` and `internal/httpapi/pairing.go`; the
-  Tesymate app, `src/lib/pairing.ts`.
+  TesyMate app, `src/lib/pairing.ts`.
 
 Easy pairing connects a phone without copying an API key. The phone shows a short code, the owner
 approves it in the server's shell, and the phone receives its own API key.

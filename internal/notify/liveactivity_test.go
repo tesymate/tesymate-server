@@ -65,7 +65,7 @@ func TestLiveActivity(t *testing.T) {
 	if start.Event != LiveActivityStart || start.Key != "7" || start.Attributes["car_id"] != float64(7) {
 		t.Errorf("start: %+v", start)
 	}
-	if start.Alert == nil || start.Alert.Title != "Tesymate" || start.Alert.Body != "Şarj ediliyor · %62" {
+	if start.Alert == nil || start.Alert.Title != "TesyMate" || start.Alert.Body != "Şarj ediliyor · %62" {
 		t.Errorf("alert: %+v", start.Alert)
 	}
 	cs := start.ContentState

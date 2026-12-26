@@ -3,10 +3,10 @@
 The server watches TeslaMate's live data and its own checks, turns them into events, and sends
 them to the owner. Two delivery paths, which can be used together:
 
-| Path | Who | What passes through Tesymate infrastructure |
+| Path | Who | What passes through TesyMate infrastructure |
 |---|---|---|
 | Direct channels: ntfy / UnifiedPush, Telegram bot, Pushover, webhook, Discord, Slack | Anyone, including guests of the app | Nothing |
-| Phone push through the Tesymate relay | Signed-in members of the app | Event type and ciphertext only |
+| Phone push through the TesyMate relay | Signed-in members of the app | Event type and ciphertext only |
 
 Features in `GET /v1/server`: `notifications` (settings and the event engine), `notify_channels`
 (direct channels), `notify_params_schema` (threshold definitions, below), `notify_channel_draft_test` (testing
@@ -20,7 +20,7 @@ Every type starts on (`default_enabled`), within what the owner's relay plan del
 owner switches them in the app (`PUT /v1/notifications`).
 
 The relay plan follows one rule: a type is Free when the
-official Tesla app sends it too; everything Tesymate adds on top, server and data alerts
+official Tesla app sends it too; everything TesyMate adds on top, server and data alerts
 included, is Pro. The relay holds the authoritative list; the `tier` here only labels the app.
 
 | Type | Fires when | Relay plan |
@@ -61,7 +61,7 @@ included, is Pro. The relay holds the authoritative list; the `tier` here only l
 | `api_key_created` | A new API key appears (keys are created with the CLI; checked every 10 minutes) | Pro |
 | `phone_paired` | A new phone pairs for relay notifications (not a re-registration) | Pro |
 | `server_updated` | The server starts with a different version than last time; once per version | Pro |
-| `server_update_available` | A newer Tesymate server release; once per version | Pro |
+| `server_update_available` | A newer TesyMate server release; once per version | Pro |
 | `teslamate_update_available` | A newer TeslaMate release; once per version | Pro |
 | `teslamate_update_required` | The installed TeslaMate is older than this server supports | Pro |
 
@@ -134,7 +134,7 @@ new notification. Direct channels never get them.
 
 iPhones get the same session as a Live Activity on the lock screen and in the Dynamic Island
 (feature `live_activity`, iOS 17.2 or later). iOS draws a Live Activity straight from the push,
-with no app code to decrypt it, so **these pushes are not end-to-end encrypted**: the Tesymate
+with no app code to decrypt it, so **these pushes are not end-to-end encrypted**: the TesyMate
 relay and Apple see the values. That is why it is opt-in twice: the owner turns it on in the app
 after a notice that says so, and only then does the app declare the `live_activity` capability
 when pairing (it pairs again without it when the owner turns it off). The `live_session` switch
@@ -149,7 +149,7 @@ What a push carries (relay event type `live_activity`, one message per phone wit
 | `key` | The TeslaMate car ID; a charge and the drive after it share one activity |
 | `content_state` | Numbers and Unix times only, never text: `kind` (`charge`, `drive`), `started_at`, `battery_level`; while charging `charge_limit_soc`, `charger_power_kw`, `charge_energy_added_kwh`, `finish_at`; while driving `distance_km`, `avg_speed_kmh`, `rated_range_km` and, with navigation, `arrive_at`, `distance_to_arrival_km`, `energy_at_arrival_percent`, `traffic_delay_min`; `ended` on the end; `length_unit: "mi"` when TeslaMate uses miles (distances stay in km) |
 | `attributes` | `car_id`, on a start only |
-| `alert` | On a start only: "Tesymate" and the session line without the car name ("Charging · 62%") |
+| `alert` | On a start only: "TesyMate" and the session line without the car name ("Charging · 62%") |
 | `stale_date`, `dismissal_date` | When iOS greys out old values (10 minutes for a charge, 3 for a drive) and removes the card after the end (10 minutes) |
 
 Never sent: the car name, the destination, the position, anything else from the car. The relay

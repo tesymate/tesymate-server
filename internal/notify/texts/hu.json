@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Tesymate-szerverfrissítés",
-      "body": "Elérhető a(z) %s Tesymate-szerver."
+      "title": "TesyMate-szerverfrissítés",
+      "body": "Elérhető a(z) %s TesyMate-szerver."
     },
     "server_updated": {
-      "title": "Tesymate-szerver frissítve",
+      "title": "TesyMate-szerver frissítve",
       "body": "A szerver most a(z) %s verziót futtatja (korábban %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "A TeslaMate frissítése szükséges",
-      "body": "A TeslaMate régebbi, mint a Tesymate által igényelt %s."
+      "body": "A TeslaMate régebbi, mint a TesyMate által igényelt %s."
     },
     "test": {
-      "title": "Tesymate-teszt",
+      "title": "TesyMate-teszt",
       "body": "A szervere értesítései működnek."
     },
     "tire_pressure_low": {

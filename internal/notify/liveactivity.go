@@ -134,7 +134,7 @@ func (e *Engine) sendLiveActivity(ctx context.Context, carID int32, event string
 	case LiveActivityStart:
 		push.Attributes = map[string]any{"car_id": carID}
 		m := RenderLive(data, "", st.Language, st.Location(), now)
-		push.Alert = &LiveActivityAlert{Title: "Tesymate", Body: m.Title}
+		push.Alert = &LiveActivityAlert{Title: "TesyMate", Body: m.Title}
 		push.StaleDate = now.Add(stale).Unix()
 	case LiveActivityUpdate:
 		push.StaleDate = now.Add(stale).Unix()

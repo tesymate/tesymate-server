@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 
 - Tested with TeslaMate 4.6.0 and PostgreSQL 19. `GET /v1/server` and `tesymate-server doctor`
   report TeslaMate 4.6.0 as supported.
+- The product name is now written TesyMate in notifications, `doctor` output and the docs. Image, command,
+  API and database names stay `tesymate`.
 
 ## [1.1.0] - 2026-12-20
 

@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Aktualizacja serwera Tesymate",
-      "body": "Dostępny jest serwer Tesymate %s."
+      "title": "Aktualizacja serwera TesyMate",
+      "body": "Dostępny jest serwer TesyMate %s."
     },
     "server_updated": {
-      "title": "Serwer Tesymate zaktualizowany",
+      "title": "Serwer TesyMate zaktualizowany",
       "body": "Serwer działa teraz w wersji %s (wcześniej %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "Wymagana aktualizacja TeslaMate",
-      "body": "Twój TeslaMate jest starszy niż %s, której wymaga Tesymate."
+      "body": "Twój TeslaMate jest starszy niż %s, której wymaga TesyMate."
     },
     "test": {
-      "title": "Test Tesymate",
+      "title": "Test TesyMate",
       "body": "Powiadomienia z Twojego serwera działają."
     },
     "tire_pressure_low": {

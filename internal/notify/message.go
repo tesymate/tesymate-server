@@ -178,7 +178,7 @@ func RenderUnits(ev Event, carName, lang string, u Units) Message {
 	t, ok := catalogTexts[lang][ev.Type]
 	if !ok {
 		// A type this build has no text for: still say something useful.
-		return Message{Title: "Tesymate", Body: ev.Type}
+		return Message{Title: "TesyMate", Body: ev.Type}
 	}
 	x := extraTexts[lang]
 	d := ev.Data

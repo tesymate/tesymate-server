@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Tesymate 伺服器更新",
-      "body": "Tesymate 伺服器 %s 已推出。"
+      "title": "TesyMate 伺服器更新",
+      "body": "TesyMate 伺服器 %s 已推出。"
     },
     "server_updated": {
-      "title": "Tesymate 伺服器已更新",
+      "title": "TesyMate 伺服器已更新",
       "body": "伺服器現在執行 %s（先前為 %s）。"
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "需要更新 TeslaMate",
-      "body": "你的 TeslaMate 舊於 Tesymate 所需的 %s。"
+      "body": "你的 TeslaMate 舊於 TesyMate 所需的 %s。"
     },
     "test": {
-      "title": "Tesymate 測試",
+      "title": "TesyMate 測試",
       "body": "來自你伺服器的通知運作正常。"
     },
     "tire_pressure_low": {

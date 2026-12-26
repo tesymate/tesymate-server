@@ -1,6 +1,6 @@
 # Remote access
 
-The app talks to tesymate-server directly; there is no Tesymate cloud in between. When you
+The app talks to tesymate-server directly; there is no TesyMate cloud in between. When you
 are away from home, your phone needs an HTTPS route to the server. You do **not** need to install
 anything extra: if you already have a VPS, a domain or a reverse proxy, use it. Tunnels are an
 alternative for people who cannot open ports.

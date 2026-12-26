@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Actualizare server Tesymate",
-      "body": "Serverul Tesymate %s este disponibil."
+      "title": "Actualizare server TesyMate",
+      "body": "Serverul TesyMate %s este disponibil."
     },
     "server_updated": {
-      "title": "Server Tesymate actualizat",
+      "title": "Server TesyMate actualizat",
       "body": "Serverul rulează acum %s (înainte %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "TeslaMate trebuie actualizat",
-      "body": "TeslaMate este mai vechi decât %s, de care are nevoie Tesymate."
+      "body": "TeslaMate este mai vechi decât %s, de care are nevoie TesyMate."
     },
     "test": {
-      "title": "Test Tesymate",
+      "title": "Test TesyMate",
       "body": "Notificările de la serverul dvs. funcționează."
     },
     "tire_pressure_low": {

@@ -1,12 +1,12 @@
 openapi: 3.0.3
 info:
-  title: Tesymate Server API
+  title: TesyMate Server API
   version: 1.0.0
   license:
     name: AGPL-3.0-only
     url: https://www.gnu.org/licenses/agpl-3.0.html
   description: |
-    Self-hosted API that runs next to TeslaMate and exposes its data to Tesymate apps.
+    Self-hosted API that runs next to TeslaMate and exposes its data to TesyMate apps.
 
     Conventions:
     - All timestamps are UTC, RFC 3339.
@@ -1836,8 +1836,8 @@ components:
             This server's own random identifier (feature `server_id`). It is made once, stored in
             the server's database and kept across restarts, updates and address changes; it is
             also the ID the server uses at the notification relay. It says nothing about the
-            server's address or owner. Apps send a hash of it to the Tesymate accounts service to
-            notice that one server is used with more than one Tesymate account. A server set up
+            server's address or owner. Apps send a hash of it to the TesyMate accounts service to
+            notice that one server is used with more than one TesyMate account. A server set up
             again on an empty database gets a new one.
         database:
           type: object

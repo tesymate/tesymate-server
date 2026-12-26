@@ -206,12 +206,12 @@
       "title": "Sentry Mode"
     },
     "server_update_available": {
-      "body": "Tesymate server %s is available.",
-      "title": "Tesymate server update"
+      "body": "TesyMate server %s is available.",
+      "title": "TesyMate server update"
     },
     "server_updated": {
       "body": "The server now runs %s (was %s).",
-      "title": "Tesymate server updated"
+      "title": "TesyMate server updated"
     },
     "supercharger_idle": {
       "body": "Charging ended %d minutes ago and the car is still plugged in%s. Idle fees may apply.",
@@ -226,12 +226,12 @@
       "title": "TeslaMate update"
     },
     "teslamate_update_required": {
-      "body": "Your TeslaMate is older than %s, which Tesymate needs.",
+      "body": "Your TeslaMate is older than %s, which TesyMate needs.",
       "title": "TeslaMate update required"
     },
     "test": {
       "body": "Notifications from your server work.",
-      "title": "Tesymate test"
+      "title": "TesyMate test"
     },
     "tire_pressure_low": {
       "body": "Check the tire pressure: %s.",

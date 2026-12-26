@@ -24,8 +24,8 @@ const advisoryLockID = 7_318_220_001
 
 // ErrPreReleaseSchema means the tesymate schema was created by a pre-release server, whose
 // migration history was replaced by sql/0001_init.sql. Such a schema cannot be upgraded in place.
-var ErrPreReleaseSchema = errors.New("the tesymate schema was created by a pre-release Tesymate server " +
-	"and cannot be upgraded. Tesymate's own data (API keys, tags, notification settings) has to be set up again; " +
+var ErrPreReleaseSchema = errors.New("the tesymate schema was created by a pre-release TesyMate server " +
+	"and cannot be upgraded. TesyMate's own data (API keys, tags, notification settings) has to be set up again; " +
 	"TeslaMate's data is not affected. Stop this server, run in TeslaMate's database: " +
 	"DROP SCHEMA tesymate CASCADE; then start this server again and pair the phones again")
 

@@ -29,7 +29,7 @@ func TestRenderValues(t *testing.T) {
 	if m.Body != "Lost 6% in 5 hours while parked (now 74%). Sentry Mode is on." {
 		t.Errorf("%+v", m)
 	}
-	if m := Render(Event{Type: "brand_new_type"}, "", "xx"); m.Title != "Tesymate" {
+	if m := Render(Event{Type: "brand_new_type"}, "", "xx"); m.Title != "TesyMate" {
 		t.Errorf("%+v", m)
 	}
 }

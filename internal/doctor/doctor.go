@@ -163,7 +163,7 @@ func TeslaMateResult(schema int64) Result {
 			"Update TeslaMate to " + minVer + " or newer."}
 	case "untested_newer":
 		return Result{"teslamate_version", Warn, name + " is newer than the last tested release",
-			"It usually works. Update Tesymate server when a new release is out, and report problems."}
+			"It usually works. Update TesyMate server when a new release is out, and report problems."}
 	}
 	return Result{"teslamate_version", OK, name + " is supported", ""}
 }
@@ -355,11 +355,11 @@ func ReachableResult(target string, status int, body []byte) Result {
 		return Result{name, OK, target + " answers (needs an API key)", ""}
 	case status == http.StatusNotFound:
 		return Result{name, Fail, fmt.Sprintf("%s answered 404", target),
-			"Something other than Tesymate answers at PUBLIC_URL. Check the reverse proxy routes to this server and that PUBLIC_URL has no extra path."}
+			"Something other than TesyMate answers at PUBLIC_URL. Check the reverse proxy routes to this server and that PUBLIC_URL has no extra path."}
 	case status >= 500:
 		return Result{name, Fail, fmt.Sprintf("%s answered %d", target, status),
 			"The reverse proxy cannot reach the server. Check its upstream address and port (LISTEN_ADDR)."}
 	}
 	return Result{name, Warn, fmt.Sprintf("%s answered %d with an unexpected body", target, status),
-		"Check that PUBLIC_URL leads to this Tesymate server."}
+		"Check that PUBLIC_URL leads to this TesyMate server."}
 }
