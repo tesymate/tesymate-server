@@ -1,14 +1,14 @@
 # tesymate-server
 
 Self-hosted API that runs next to [TeslaMate](https://github.com/teslamate-org/teslamate)
-and serves its data to the Tesymate apps (iOS, Android, Web).
+and serves its data to the TesyMate apps (iOS, Android, Web).
 
 > This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project.
 >
-> Tesymate is not affiliated with, endorsed by or sponsored by Tesla, Inc. Tesla is a trademark of Tesla, Inc.
+> TesyMate is not affiliated with, endorsed by or sponsored by Tesla, Inc. Tesla is a trademark of Tesla, Inc.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/car.png" width="200" alt="Car status in the Tesymate app">
+  <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/car.png" width="200" alt="Car status in the TesyMate app">
   <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/timeline.png" width="200" alt="Timeline of drives and charges">
   <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/charging.png" width="200" alt="Charge details">
   <img src="https://raw.githubusercontent.com/tesymate/tesymate-server/main/docs/images/stats.png" width="200" alt="Statistics">
@@ -83,10 +83,10 @@ Variable names match TeslaMate's, so the same `.env` works.
 | `TLS_CERT_FILE` / `TLS_KEY_FILE` | – | Built-in HTTPS with your own certificate (reloaded on change) |
 | `DATA_DIR` | `/data` | Certificate cache; mount a volume here when using `TLS_DOMAIN` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
-| `DISABLE_UPDATE_CHECK` | `false` | Stops the twice-daily GitHub lookup of the latest Tesymate server and TeslaMate releases |
+| `DISABLE_UPDATE_CHECK` | `false` | Stops the twice-daily GitHub lookup of the latest TesyMate server and TeslaMate releases |
 | `DATA_STALE_HOURS` | `24` | Hours TeslaMate may record nothing for a car before the app warns that data is missing. A sleeping car with a running TeslaMate never counts |
 | `DISABLE_NOTIFICATIONS` | `false` | Turns off notifications (event engine, direct channels, phone push); see [Notifications](docs/notifications.md) |
-| `RELAY_URL` | `https://relay.tesymate.com` | Tesymate relay for end-to-end encrypted phone push; contacted only after a phone pairs |
+| `RELAY_URL` | `https://relay.tesymate.com` | TesyMate relay for end-to-end encrypted phone push; contacted only after a phone pairs |
 | `DISABLE_RELAY` | `false` | Turns off phone push through the relay; direct channels keep working |
 | `TRUSTED_PROXIES` | – | Reverse proxies (comma-separated CIDRs or addresses) whose `X-Forwarded-For` / `X-Real-IP` name the real client. Set it behind a proxy; see [Real client address](docs/remote-access.md#real-client-address-trusted_proxies) |
 | `AUTH_FAIL_LIMIT` / `AUTH_FAIL_WINDOW` | `10` / `10m` | Invalid API keys from one address within the window that block it |
@@ -124,7 +124,7 @@ MQTT_PUB="docker compose exec -T mosquitto mosquitto_pub" scripts/simulate-charg
 
 ## License
 
-Copyright (C) 2026 the Tesymate authors.
+Copyright (C) 2026 the TesyMate authors.
 
 Licensed under the [GNU Affero General Public License v3.0](LICENSE). You may run, study, change
 and share this server. If you run a changed version for other people over a network, you must

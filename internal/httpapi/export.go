@@ -162,7 +162,7 @@ func (s *Server) ExportDriveGpx(w http.ResponseWriter, r *http.Request, carID ap
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="tesymate-drive-%d.gpx"`, driveID))
 	var b strings.Builder
 	b.WriteString(xml.Header)
-	b.WriteString(`<gpx version="1.1" creator="Tesymate" xmlns="http://www.topografix.com/GPX/1/1">` + "\n")
+	b.WriteString(`<gpx version="1.1" creator="TesyMate" xmlns="http://www.topografix.com/GPX/1/1">` + "\n")
 	fmt.Fprintf(&b, "<metadata><time>%s</time></metadata>\n<trk><name>", start.Format(time.RFC3339))
 	_ = xml.EscapeText(&b, []byte(fmt.Sprintf("Drive %d, %s", driveID, start.Format("2006-01-02 15:04 UTC"))))
 	b.WriteString("</name><trkseg>\n")

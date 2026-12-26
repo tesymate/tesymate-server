@@ -402,7 +402,7 @@ func (s *Server) TestNotificationChannelDraft(w http.ResponseWriter, r *http.Req
 	if !s.notifyOn(w) || !canWrite(w, r) || !decodeBody(w, r, &in) {
 		return
 	}
-	c := notify.Channel{Kind: in.Kind, Name: "Tesymate", Enabled: true, Config: in.Config}
+	c := notify.Channel{Kind: in.Kind, Name: "TesyMate", Enabled: true, Config: in.Config}
 	if in.Name != nil && strings.TrimSpace(*in.Name) != "" {
 		c.Name = strings.TrimSpace(*in.Name)
 	}

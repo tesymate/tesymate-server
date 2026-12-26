@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Tesymate 서버 업데이트",
-      "body": "Tesymate 서버 %s이(가) 출시되었습니다."
+      "title": "TesyMate 서버 업데이트",
+      "body": "TesyMate 서버 %s이(가) 출시되었습니다."
     },
     "server_updated": {
-      "title": "Tesymate 서버 업데이트됨",
+      "title": "TesyMate 서버 업데이트됨",
       "body": "서버가 이제 %s을(를) 실행합니다(이전 %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "TeslaMate 업데이트 필요",
-      "body": "TeslaMate가 Tesymate에 필요한 %s보다 오래되었습니다."
+      "body": "TeslaMate가 TesyMate에 필요한 %s보다 오래되었습니다."
     },
     "test": {
-      "title": "Tesymate 테스트",
+      "title": "TesyMate 테스트",
       "body": "서버 알림이 정상적으로 작동합니다."
     },
     "tire_pressure_low": {

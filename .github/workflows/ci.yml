@@ -139,5 +139,5 @@ jobs:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
           repository: tesymate/tesymate
-          short-description: Self-hosted API next to TeslaMate for the Tesymate apps
+          short-description: Self-hosted API next to TeslaMate for the TesyMate apps
           readme-filepath: ./README.md

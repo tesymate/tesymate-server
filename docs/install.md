@@ -134,7 +134,7 @@ It never modifies TeslaMate's tables.
 
 The app shows the installed and latest versions in Settings → About and versions, and the car
 screen shows "Update required" when the server or TeslaMate is too old. The server looks up the
-latest Tesymate server and TeslaMate releases on GitHub (`api.github.com`) twice a day; set
+latest TesyMate server and TeslaMate releases on GitHub (`api.github.com`) twice a day; set
 `DISABLE_UPDATE_CHECK=true` on hosts without internet access or to turn it off.
 
 ## Troubleshooting

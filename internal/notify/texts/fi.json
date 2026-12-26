@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Tesymate-palvelimen päivitys",
-      "body": "Tesymate-palvelin %s on saatavilla."
+      "title": "TesyMate-palvelimen päivitys",
+      "body": "TesyMate-palvelin %s on saatavilla."
     },
     "server_updated": {
-      "title": "Tesymate-palvelin päivitetty",
+      "title": "TesyMate-palvelin päivitetty",
       "body": "Palvelimen versio on nyt %s (aiemmin %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "TeslaMate on päivitettävä",
-      "body": "TeslaMatesi on vanhempi kuin Tesymaten vaatima %s."
+      "body": "TeslaMatesi on vanhempi kuin TesyMaten vaatima %s."
     },
     "test": {
-      "title": "Tesymate-testi",
+      "title": "TesyMate-testi",
       "body": "Ilmoitukset palvelimeltasi toimivat."
     },
     "tire_pressure_low": {

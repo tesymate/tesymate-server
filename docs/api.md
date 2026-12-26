@@ -135,9 +135,9 @@ later stops working still shows per car as `tesla_auth_failed`.
 UUID made on first start and kept in `tesymate.relay_identity`, whether or not the relay is on.
 It does not change when the server's address, domain or IP changes, and says nothing about them.
 The notification relay knows the server by the same ID. The app sends a SHA-256 hash of it (never
-the ID itself, nor the server's address) to the Tesymate accounts service, which can then tell a
+the ID itself, nor the server's address) to the TesyMate accounts service, which can then tell a
 person who signs in with a second sign-in method that this server is already used with another
-Tesymate account. A server set up again on an empty database gets a new ID.
+TesyMate account. A server set up again on an empty database gets a new ID.
 
 ## Derived values
 

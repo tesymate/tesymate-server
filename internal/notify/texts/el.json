@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "Ενημέρωση διακομιστή Tesymate",
-      "body": "Ο διακομιστής Tesymate %s είναι διαθέσιμος."
+      "title": "Ενημέρωση διακομιστή TesyMate",
+      "body": "Ο διακομιστής TesyMate %s είναι διαθέσιμος."
     },
     "server_updated": {
-      "title": "Ο διακομιστής Tesymate ενημερώθηκε",
+      "title": "Ο διακομιστής TesyMate ενημερώθηκε",
       "body": "Ο διακομιστής τρέχει πλέον την %s (πριν %s)."
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "Απαιτείται ενημέρωση του TeslaMate",
-      "body": "Το TeslaMate σας είναι παλαιότερο από την %s που χρειάζεται το Tesymate."
+      "body": "Το TeslaMate σας είναι παλαιότερο από την %s που χρειάζεται το TesyMate."
     },
     "test": {
-      "title": "Δοκιμή Tesymate",
+      "title": "Δοκιμή TesyMate",
       "body": "Οι ειδοποιήσεις από τον διακομιστή σας λειτουργούν."
     },
     "tire_pressure_low": {

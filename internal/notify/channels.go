@@ -206,7 +206,7 @@ func (s *Sender) Send(ctx context.Context, c Channel, ev Event, carName string, 
 		// An embed shows the title in bold above the text. No mentions: a car name or message text
 		// containing @everyone must not ping the whole server.
 		body, _ := json.Marshal(map[string]any{
-			"username":         "Tesymate",
+			"username":         "TesyMate",
 			"embeds":           []map[string]any{{"title": truncateText(m.Title, 256), "description": truncateText(m.Body, 4096)}},
 			"allowed_mentions": map[string]any{"parse": []string{}},
 		})

@@ -206,11 +206,11 @@
       "body": "%s"
     },
     "server_update_available": {
-      "title": "อัปเดตเซิร์ฟเวอร์ Tesymate",
-      "body": "เซิร์ฟเวอร์ Tesymate %s พร้อมใช้งาน"
+      "title": "อัปเดตเซิร์ฟเวอร์ TesyMate",
+      "body": "เซิร์ฟเวอร์ TesyMate %s พร้อมใช้งาน"
     },
     "server_updated": {
-      "title": "อัปเดตเซิร์ฟเวอร์ Tesymate แล้ว",
+      "title": "อัปเดตเซิร์ฟเวอร์ TesyMate แล้ว",
       "body": "เซิร์ฟเวอร์ใช้ %s แล้ว (เดิม %s)"
     },
     "supercharger_idle": {
@@ -227,10 +227,10 @@
     },
     "teslamate_update_required": {
       "title": "ต้องอัปเดต TeslaMate",
-      "body": "TeslaMate ของคุณเก่ากว่า %s ที่ Tesymate ต้องการ"
+      "body": "TeslaMate ของคุณเก่ากว่า %s ที่ TesyMate ต้องการ"
     },
     "test": {
-      "title": "ทดสอบ Tesymate",
+      "title": "ทดสอบ TesyMate",
       "body": "การแจ้งเตือนจากเซิร์ฟเวอร์ของคุณใช้งานได้"
     },
     "tire_pressure_low": {

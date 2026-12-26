@@ -1,7 +1,7 @@
 # Push encryption format "tpe1"
 
 - Status: implemented, 2026-11-25
-- Implementations: this server, `internal/notify/e2e.go` (seal, open); the Tesymate app
+- Implementations: this server, `internal/notify/e2e.go` (seal, open); the TesyMate app
   `src/lib/pushCrypto.ts` (open), iOS Notification Service Extension
   `plugins/notification-service/TPE1.swift` (open). Each checks the vector below in its tests
   (`go test ./internal/notify/`, `npm test`, `npm run check:push-swift`).
@@ -9,7 +9,7 @@
 ## Why
 
 Notification content (charge level, a window left open, the car's name) comes from the owner's
-TeslaMate data, and that data must never reach Tesymate infrastructure in readable form. The
+TeslaMate data, and that data must never reach TesyMate infrastructure in readable form. The
 owner's server encrypts each notification for each paired phone; the relay, APNs and FCM only
 carry ciphertext.
 
@@ -69,7 +69,7 @@ Readers ignore unknown fields.
 
 ## Transport
 
-- iOS (APNs): an alert push with placeholder text ("Tesymate" / "New notification"),
+- iOS (APNs): an alert push with placeholder text ("TesyMate" / "New notification"),
   `mutable-content: 1`, and the encoded blob under the top-level key `e`. The Notification
   Service Extension replaces title and body; if it cannot (no key yet), the placeholder shows.
 - Android (FCM HTTP v1): a high-priority data message `{"e": "<encoded blob>"}`. The app decrypts
