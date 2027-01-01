@@ -23,10 +23,10 @@ type parkedSpot struct {
 
 func (p parkedSpot) minutes() int { return int(p.end.Sub(p.start).Minutes()) }
 
-// parkedSpots lists the car's parked periods that started in the range, oldest first, or newest
-// first with a limit (limit > 0). Read from public.drives with a window over the car's drives
-// (a few thousand rows); public.positions is read by id for the end points only.
-func (s *Store) parkedSpots(ctx context.Context, carID int32, r Range, limit int) ([]parkedSpot, *float64, error) {
+// parkedSpots lists the car's parked periods that started in the range at any of the places (all
+// without places), oldest first, or newest first with a limit (limit > 0). Read from public.drives
+// with a window over the car's drives (a few thousand rows); public.positions is read by id for the end points only.
+func (s *Store) parkedSpots(ctx context.Context, carID int32, r Range, limit int, at []string) ([]parkedSpot, *float64, error) {
 	var eff *float64
 	if err := s.db.QueryRow(ctx, `SELECT efficiency::float8 FROM public.cars WHERE id = $1`, carID).Scan(&eff); err != nil {
 		if err == pgx.ErrNoRows {
@@ -35,9 +35,9 @@ func (s *Store) parkedSpots(ctx context.Context, carID int32, r Range, limit int
 		return nil, nil, err
 	}
 	order, lim := "ASC", "ALL"
-	args := []any{carID, r.From, r.To}
+	args := []any{carID, r.From, r.To, placesArg(at)}
 	if limit > 0 {
-		order, lim = "DESC", "$4"
+		order, lim = "DESC", "$5"
 		args = append(args, limit)
 	}
 	rows, err := s.db.Query(ctx, `
@@ -55,6 +55,7 @@ func (s *Store) parkedSpots(ctx context.Context, carID int32, r Range, limit int
 				WHERE cp.car_id = dr.car_id AND cp.start_date >= dr.end_date
 				  AND (dr.next_start IS NULL OR cp.start_date < dr.next_start)) AS charged
 			FROM dr WHERE dr.end_date >= $2 AND dr.end_date < $3
+			  AND `+atPlaceSQL("dr.end_geofence_id", "dr.end_address_id", 4)+`
 		)
 		SELECT pk.id, pk.end_date, coalesce(pk.next_start, now()), pk.next_start IS NULL, pk.charged,
 		       CASE WHEN NOT pk.charged AND pk.r0 IS NOT NULL AND pk.r1 IS NOT NULL THEN greatest(pk.r0 - pk.r1, 0) END,
@@ -86,7 +87,7 @@ func (s *Store) ParkedAnalytics(ctx context.Context, carID int32, q AnalyticsQue
 	if err != nil {
 		return api.ParkedAnalytics{}, err
 	}
-	spots, eff, err := s.parkedSpots(ctx, carID, r, 0)
+	spots, eff, err := s.parkedSpots(ctx, carID, r, 0, q.Places.At)
 	if err != nil {
 		return api.ParkedAnalytics{}, err
 	}
@@ -163,9 +164,9 @@ func aggregateParked(spots []parkedSpot, eff *float64, q AnalyticsQuery, basis a
 }
 
 // ParkedMap returns where the car was parked, newest first, one row per parked period.
-func (s *Store) ParkedMap(ctx context.Context, carID int32, r Range, limit int) (api.ParkedMap, error) {
+func (s *Store) ParkedMap(ctx context.Context, carID int32, r Range, limit int, at []string) (api.ParkedMap, error) {
 	out := api.ParkedMap{Parks: []api.ParkedSpot{}}
-	spots, eff, err := s.parkedSpots(ctx, carID, r, limit+1)
+	spots, eff, err := s.parkedSpots(ctx, carID, r, limit+1, at)
 	if err != nil {
 		return out, err
 	}

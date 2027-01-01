@@ -43,10 +43,10 @@ func (s *Store) ChargeAnalytics(ctx context.Context, carID int32, q AnalyticsQue
 			       COALESCE(cp.duration_min, 0)::int AS minutes, cp.cost::float8 AS cost
 			FROM public.charging_processes cp
 			WHERE cp.car_id = $1 AND cp.end_date IS NOT NULL AND cp.start_date >= $2 AND cp.start_date < $3
-			  AND `+tagFilterSQL("'charge'", "cp.id", 4, 5)+`
+			  AND `+tagFilterSQL("'charge'", "cp.id", 4, 5)+` AND `+atPlaceSQL("cp.geofence_id", "cp.address_id", 7)+`
 		) x
 		WHERE $6 = '' OR dc = ($6 = 'dc')
-		ORDER BY start_date`, carID, r.From, r.To, tags, untagged, q.Charger)
+		ORDER BY start_date`, carID, r.From, r.To, tags, untagged, q.Charger, placesArg(q.Places.At))
 	if err != nil {
 		return api.ChargeAnalytics{}, err
 	}
@@ -155,7 +155,7 @@ func aggregateCharges(charges []analyticsCharge, q AnalyticsQuery, now time.Time
 }
 
 // ChargeMap returns where the matching charges happened, newest first, one row per charge.
-func (s *Store) ChargeMap(ctx context.Context, carID int32, r Range, limit int, charger string, f TagFilter) (api.ChargeMap, error) {
+func (s *Store) ChargeMap(ctx context.Context, carID int32, r Range, limit int, charger string, f TagFilter, at []string) (api.ChargeMap, error) {
 	out := api.ChargeMap{Charges: []api.ChargeSpot{}}
 	tags, untagged := f.args()
 	rows, err := s.db.Query(ctx, `
@@ -168,11 +168,11 @@ func (s *Store) ChargeMap(ctx context.Context, carID int32, r Range, limit int, 
 			LEFT JOIN public.addresses a ON a.id = cp.address_id
 			LEFT JOIN public.geofences g ON g.id = cp.geofence_id
 			WHERE cp.car_id = $1 AND cp.end_date IS NOT NULL AND cp.start_date >= $2 AND cp.start_date < $3
-			  AND `+tagFilterSQL("'charge'", "cp.id", 5, 6)+`
+			  AND `+tagFilterSQL("'charge'", "cp.id", 5, 6)+` AND `+atPlaceSQL("cp.geofence_id", "cp.address_id", 8)+`
 		) x
 		WHERE $7 = '' OR dc = ($7 = 'dc')
 		ORDER BY start_date DESC, id DESC
-		LIMIT $4`, carID, r.From, r.To, limit+1, tags, untagged, charger)
+		LIMIT $4`, carID, r.From, r.To, limit+1, tags, untagged, charger, placesArg(at))
 	if err != nil {
 		return out, err
 	}

@@ -88,7 +88,7 @@ func TestTeslaMateSchema(t *testing.T) {
 	_, err = s.FillDriveRoutes(ctx, &car, r, 10*time.Second)
 	check("FillDriveRoutes", err)
 
-	drives, err := s.Drives(ctx, car, r, nil, 50, TagFilter{})
+	drives, err := s.Drives(ctx, car, r, nil, 50, TagFilter{}, PlaceFilter{})
 	check("Drives", err)
 	if len(drives.Items) != 1 {
 		t.Errorf("Drives: got %d, want 1", len(drives.Items))
@@ -117,7 +117,7 @@ func TestTeslaMateSchema(t *testing.T) {
 			t.Errorf("LatestChargeSession(now): %v %v", ok, err)
 		}
 	}
-	_, err = s.Timeline(ctx, car, r, nil, 50, nil, "", TagFilter{})
+	_, err = s.Timeline(ctx, car, r, nil, 50, nil, "", TagFilter{}, PlaceFilter{})
 	check("Timeline", err)
 	_, err = s.StatsSummary(ctx, car, r)
 	check("StatsSummary", err)
@@ -147,12 +147,21 @@ func TestTeslaMateSchema(t *testing.T) {
 	check("ChargeAnalytics", err)
 	_, err = s.ParkedAnalytics(ctx, car, q, now)
 	check("ParkedAnalytics", err)
-	_, err = s.DriveMap(ctx, car, r, 100, TagFilter{})
+	_, err = s.DriveMap(ctx, car, r, 100, TagFilter{}, PlaceFilter{})
 	check("DriveMap", err)
-	_, err = s.ChargeMap(ctx, car, r, 100, "", TagFilter{})
+	_, err = s.ChargeMap(ctx, car, r, 100, "", TagFilter{}, nil)
 	check("ChargeMap", err)
-	_, err = s.ParkedMap(ctx, car, r, 100)
+	_, err = s.ParkedMap(ctx, car, r, 100, nil)
 	check("ParkedMap", err)
+	_, err = s.DrivePlaces(ctx, car, r, TagFilter{})
+	check("DrivePlaces", err)
+	_, err = s.ChargePlaces(ctx, car, r, ChargerAC, TagFilter{})
+	check("ChargePlaces", err)
+	_, err = s.ParkedPlaces(ctx, car, r)
+	check("ParkedPlaces", err)
+	_, err = s.Timeline(ctx, car, r, nil, 50, nil, "", TagFilter{},
+		PlaceFilter{Start: []string{"Home"}, End: []string{"Work"}, Both: true, At: []string{"Home"}})
+	check("Timeline with places", err)
 	_, err = s.ExportDrives(ctx, car, r)
 	check("ExportDrives", err)
 	_, err = s.ExportCharges(ctx, car, r)

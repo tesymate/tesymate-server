@@ -80,12 +80,13 @@ func (s *Store) simplifyDrives(ctx context.Context, ids []int32) error {
 
 // DriveMap returns the cached routes of the matching drives, newest first. Missing routes in the
 // range are simplified first, within a time budget; drives still missing are counted as pending.
-func (s *Store) DriveMap(ctx context.Context, carID int32, r Range, limit int, f TagFilter) (api.DriveMap, error) {
+func (s *Store) DriveMap(ctx context.Context, carID int32, r Range, limit int, f TagFilter, places PlaceFilter) (api.DriveMap, error) {
 	out := api.DriveMap{Drives: []api.DriveRoute{}}
 	if _, err := s.FillDriveRoutes(ctx, &carID, r, routeFillBudget); err != nil {
 		return out, err
 	}
 	tags, untagged := f.args()
+	startPlaces, endPlaces, bothWays := places.args()
 	rows, err := s.db.Query(ctx, `
 		SELECT d.id, d.start_date, d.distance::float8,
 		       `+placeLabel("sg", "sa")+`, d.start_geofence_id, d.start_address_id,
@@ -101,9 +102,9 @@ func (s *Store) DriveMap(ctx context.Context, carID int32, r Range, limit int, f
 		LEFT JOIN public.geofences sg ON sg.id = d.start_geofence_id
 		LEFT JOIN public.geofences eg ON eg.id = d.end_geofence_id
 		WHERE d.car_id = $1 AND d.end_date IS NOT NULL AND d.start_date >= $2 AND d.start_date < $3
-		  AND `+tagFilterSQL("'drive'", "d.id", 5, 6)+`
+		  AND `+tagFilterSQL("'drive'", "d.id", 5, 6)+` AND `+placeFilterSQL("d", 7, 8, 9)+`
 		ORDER BY d.start_date DESC, d.id DESC
-		LIMIT $4`, carID, r.From, r.To, limit+1, tags, untagged)
+		LIMIT $4`, carID, r.From, r.To, limit+1, tags, untagged, startPlaces, endPlaces, bothWays)
 	if err != nil {
 		return out, err
 	}

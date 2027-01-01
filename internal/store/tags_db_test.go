@@ -201,11 +201,11 @@ func TestTagsCampScenario(t *testing.T) {
 
 	// Filters.
 	all, _ := OpenRange(nil, nil)
-	page, err := s.Drives(ctx, 1, all, nil, 50, TagFilter{TagIDs: []int32{camp.Id}})
+	page, err := s.Drives(ctx, 1, all, nil, 50, TagFilter{TagIDs: []int32{camp.Id}}, PlaceFilter{})
 	if err != nil || len(page.Items) != 2 || page.Items[0].Id != back || page.Items[1].Id != out {
 		t.Fatalf("drives tagged Camp: %v %+v", err, page.Items)
 	}
-	page, _ = s.Drives(ctx, 1, all, nil, 50, TagFilter{Untagged: true})
+	page, _ = s.Drives(ctx, 1, all, nil, 50, TagFilter{Untagged: true}, PlaceFilter{})
 	if len(page.Items) != 3 { // before, fromWork (hand-cleared), the short one
 		t.Fatalf("untagged drives = %d, want 3", len(page.Items))
 	}
@@ -213,7 +213,7 @@ func TestTagsCampScenario(t *testing.T) {
 	if len(cpage.Items) != 1 || cpage.Items[0].Id != charge || tagNames(cpage.Items[0].Tags)[0] != "Camp" {
 		t.Fatalf("charges tagged Camp: %+v", cpage.Items)
 	}
-	tl, err := s.Timeline(ctx, 1, all, nil, 50, nil, "", TagFilter{TagIDs: []int32{camp.Id}})
+	tl, err := s.Timeline(ctx, 1, all, nil, 50, nil, "", TagFilter{TagIDs: []int32{camp.Id}}, PlaceFilter{})
 	if err != nil || len(tl.Items) != 3 {
 		t.Fatalf("timeline for Camp: %v, %d items", err, len(tl.Items))
 	}
@@ -222,7 +222,7 @@ func TestTagsCampScenario(t *testing.T) {
 			t.Fatal("timeline with a tag filter returned a parked period")
 		}
 	}
-	tl, _ = s.Timeline(ctx, 1, all, nil, 50, nil, "", TagFilter{})
+	tl, _ = s.Timeline(ctx, 1, all, nil, 50, nil, "", TagFilter{}, PlaceFilter{})
 	for _, it := range tl.Items {
 		if it.Type == api.TimelineItemTypeDrive && (it.Drive.Tags == nil) {
 			t.Fatal("timeline drive without tags field")

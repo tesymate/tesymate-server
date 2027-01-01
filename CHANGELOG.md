@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Filter history by place. Drives by start and end place, in one or both directions
+  (`start_place`, `end_place`, `both_directions`; feature `drive_place_filter`), and charges and
+  parked periods by where they happened (`place`; feature `stop_place_filter`). `drive-places`,
+  `charge-places` and `parked-places` list the places to choose from. No database change.
+
 ### Changed
 
 - Tested with TeslaMate 4.6.0 and PostgreSQL 19. `GET /v1/server` and `tesymate-server doctor`

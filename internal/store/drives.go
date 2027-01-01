@@ -56,16 +56,17 @@ func scanDrive(row pgx.CollectableRow) (api.Drive, error) {
 	return d, nil
 }
 
-func (s *Store) Drives(ctx context.Context, carID int32, r Range, cur *Cursor, limit int, f TagFilter) (api.DrivePage, error) {
+func (s *Store) Drives(ctx context.Context, carID int32, r Range, cur *Cursor, limit int, f TagFilter, places PlaceFilter) (api.DrivePage, error) {
 	ct, cid := keysetArgs(cur)
 	tags, untagged := f.args()
+	startPlaces, endPlaces, bothWays := places.args()
 	rows, err := s.db.Query(ctx, driveSelect+`
 		WHERE d.car_id = $1 AND d.end_date IS NOT NULL
 		  AND d.start_date >= $2 AND d.start_date < $3
 		  AND (d.start_date, d.id) < ($4, $5)
-		  AND `+tagFilterSQL("'drive'", "d.id", 7, 8)+`
+		  AND `+tagFilterSQL("'drive'", "d.id", 7, 8)+` AND `+placeFilterSQL("d", 9, 10, 11)+`
 		ORDER BY d.start_date DESC, d.id DESC
-		LIMIT $6`, carID, r.From, r.To, ct, cid, limit+1, tags, untagged)
+		LIMIT $6`, carID, r.From, r.To, ct, cid, limit+1, tags, untagged, startPlaces, endPlaces, bothWays)
 	if err != nil {
 		return api.DrivePage{}, err
 	}
