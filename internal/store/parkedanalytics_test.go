@@ -80,7 +80,7 @@ func TestParkedAnalyticsAndMap(t *testing.T) {
 		t.Fatalf("totals = %+v", tot)
 	}
 
-	m, err := s.ParkedMap(ctx, 1, Range{From: from, To: to}, 2)
+	m, err := s.ParkedMap(ctx, 1, Range{From: from, To: to}, 2, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

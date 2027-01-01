@@ -25,7 +25,7 @@ func TestTimelineChargerFilter(t *testing.T) {
 	all, _ := OpenRange(nil, nil)
 	charges := func(charger string, kinds []string) (ids []int64, drives int) {
 		t.Helper()
-		page, err := s.Timeline(ctx, 1, all, nil, 50, kinds, charger, TagFilter{})
+		page, err := s.Timeline(ctx, 1, all, nil, 50, kinds, charger, TagFilter{}, PlaceFilter{})
 		if err != nil {
 			t.Fatal(err)
 		}

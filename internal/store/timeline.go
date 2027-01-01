@@ -66,15 +66,26 @@ const (
 
 // Timeline lists drives, charges and the parked periods between drives, newest first.
 // kinds filters the result; empty means all. charger ("ac", "dc" or "" for both) filters charges
-// only. A tag filter leaves out parked periods, which cannot carry tags.
-func (s *Store) Timeline(ctx context.Context, carID int32, r Range, cur *TimelineCursor, limit int, kinds []string, charger string, f TagFilter) (api.TimelinePage, error) {
+// only. A tag filter leaves out parked periods, which cannot carry tags. A start or end place
+// leaves only drives and a place (At) only charges and parked periods; with both, each kind keeps
+// to its own filter.
+func (s *Store) Timeline(ctx context.Context, carID int32, r Range, cur *TimelineCursor, limit int, kinds []string, charger string, f TagFilter, places PlaceFilter) (api.TimelinePage, error) {
 	if len(kinds) == 0 {
 		kinds = []string{KindDrive, KindCharge, KindParked}
 	}
 	if f.Active() {
 		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool { return k == KindParked })
 	}
+	if at := len(places.At) > 0; at || places.Active() {
+		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool {
+			if k == KindDrive {
+				return !places.Active()
+			}
+			return !at
+		})
+	}
 	tags, untagged := f.args()
+	startPlaces, endPlaces, bothWays := places.args()
 	ct, crank, cid := time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC), 99, int64(0)
 	if cur != nil {
 		ct, crank, cid = cur.T, cur.Rank, cur.ID
@@ -84,22 +95,24 @@ func (s *Store) Timeline(ctx context.Context, carID int32, r Range, cur *Timelin
 	// rows is cheap even without a start_date index.
 	rows, err := s.db.Query(ctx, `
 		WITH ev AS (
-			SELECT 'drive' AS kind, 2 AS rank, id, start_date AS t FROM public.drives
-			WHERE car_id = $1 AND end_date IS NOT NULL
+			SELECT 'drive' AS kind, 2 AS rank, d.id, d.start_date AS t FROM public.drives d
+			WHERE d.car_id = $1 AND d.end_date IS NOT NULL AND `+placeFilterSQL("d", 12, 13, 14)+`
 			UNION ALL
 			SELECT 'charge', 1, cp.id, cp.start_date FROM public.charging_processes cp
 			WHERE cp.car_id = $1 AND cp.end_date IS NOT NULL
 			  AND ($11 = '' OR coalesce((SELECT bool_or(c.fast_charger_present) FROM public.charges c
 			                             WHERE c.charging_process_id = cp.id), false) = ($11 = 'dc'))
+			  AND `+atPlaceSQL("cp.geofence_id", "cp.address_id", 15)+`
 			UNION ALL
 			SELECT 'parked', 0, id, end_date FROM public.drives
 			WHERE car_id = $1 AND end_date IS NOT NULL
+			  AND `+atPlaceSQL("end_geofence_id", "end_address_id", 15)+`
 		)
 		SELECT kind, rank, id, t FROM ev
 		WHERE kind = ANY($2) AND t >= $3 AND t < $4 AND (t, rank, id) < ($5, $6, $7)
 		  AND `+tagFilterSQL("ev.kind", "ev.id", 9, 10)+`
 		ORDER BY t DESC, rank DESC, id DESC
-		LIMIT $8`, carID, kinds, r.From, r.To, ct, crank, cid, limit+1, tags, untagged, charger)
+		LIMIT $8`, carID, kinds, r.From, r.To, ct, crank, cid, limit+1, tags, untagged, charger, startPlaces, endPlaces, bothWays, placesArg(places.At))
 	if err != nil {
 		return api.TimelinePage{}, err
 	}

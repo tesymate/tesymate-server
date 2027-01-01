@@ -89,14 +89,14 @@ func TestChargeAnalyticsAndMap(t *testing.T) {
 		t.Fatalf("work only: %+v", out.Totals)
 	}
 
-	m, err := s.ChargeMap(ctx, 1, Range{From: from, To: to}, 1, "", TagFilter{})
+	m, err := s.ChargeMap(ctx, 1, Range{From: from, To: to}, 1, "", TagFilter{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(m.Charges) != 1 || !m.Truncated || m.Charges[0].Id != c2 || !m.Charges[0].Dc {
 		t.Fatalf("map limit 1: %+v", m)
 	}
-	m, _ = s.ChargeMap(ctx, 1, Range{From: from, To: to}, 10, ChargerAC, TagFilter{})
+	m, _ = s.ChargeMap(ctx, 1, Range{From: from, To: to}, 10, ChargerAC, TagFilter{}, nil)
 	if len(m.Charges) != 1 || m.Charges[0].Id != c1 || m.Charges[0].Dc || m.Truncated {
 		t.Fatalf("map ac: %+v", m)
 	}

@@ -73,7 +73,7 @@ func TestDriveMap(t *testing.T) {
 		}
 	}
 	all, _ := OpenRange(nil, nil)
-	m, err := s.DriveMap(ctx, 1, all, 10, TagFilter{})
+	m, err := s.DriveMap(ctx, 1, all, 10, TagFilter{}, PlaceFilter{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +88,7 @@ func TestDriveMap(t *testing.T) {
 	if err := db.QueryRow(ctx, `SELECT count(*) FROM tesymate.drive_route`).Scan(&cached); err != nil || cached != 2 {
 		t.Fatalf("cached %d routes, err %v", cached, err)
 	}
-	m, _ = s.DriveMap(ctx, 1, all, 1, TagFilter{})
+	m, _ = s.DriveMap(ctx, 1, all, 1, TagFilter{}, PlaceFilter{})
 	if len(m.Drives) != 1 || !m.Truncated {
 		t.Fatalf("limit: %d drives, truncated %v", len(m.Drives), m.Truncated)
 	}

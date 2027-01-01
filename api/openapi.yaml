@@ -283,6 +283,9 @@ paths:
           schema: { type: integer, minimum: 0, maximum: 6, default: 1 }
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StartPlace"
+        - $ref: "#/components/parameters/EndPlace"
+        - $ref: "#/components/parameters/BothDirections"
       responses:
         "200":
           description: OK
@@ -314,12 +317,39 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 10000, default: 5000 }
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StartPlace"
+        - $ref: "#/components/parameters/EndPlace"
+        - $ref: "#/components/parameters/BothDirections"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DriveMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/drive-places:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getDrivePlaces
+      summary: Where the drives in a range started and ended, for choosing a place filter
+      description: |
+        The finished drives that started in the range and match the tag filter, counted by start
+        and end place, most driven first. The labels are the values `start_place` and `end_place`
+        take. Responses are gzip-compressed when the client accepts it. Feature
+        `drive_place_filter`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DrivePlaces" }
         default: { $ref: "#/components/responses/Problem" }
 
   /v1/cars/{carId}/charge-analytics:
@@ -359,6 +389,7 @@ paths:
           schema: { type: string, enum: [ac, dc] }
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StopPlace"
       responses:
         "200":
           description: OK
@@ -391,12 +422,41 @@ paths:
           schema: { type: string, enum: [ac, dc] }
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StopPlace"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ChargeMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/charge-places:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getChargePlaces
+      summary: Where the charges in a range happened, for choosing a place filter
+      description: |
+        The finished charges that started in the range and match the charger kind and tag filter,
+        counted by place, most used first. The labels are the values `place` takes. Charges
+        without a known place are left out. Responses are gzip-compressed when the client accepts
+        it. Feature `stop_place_filter`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: charger
+          in: query
+          description: Only charges of this kind, `ac` or `dc`. Default both.
+          schema: { type: string, enum: [ac, dc] }
+        - $ref: "#/components/parameters/TagsFilter"
+        - $ref: "#/components/parameters/Untagged"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StopPlaces" }
         default: { $ref: "#/components/responses/Problem" }
 
   /v1/cars/{carId}/parked-analytics:
@@ -431,6 +491,7 @@ paths:
           in: query
           description: First day of a week bucket, 0 = Sunday … 6 = Saturday. Default 1 (Monday).
           schema: { type: integer, minimum: 0, maximum: 6, default: 1 }
+        - $ref: "#/components/parameters/StopPlace"
       responses:
         "200":
           description: OK
@@ -457,12 +518,35 @@ paths:
           in: query
           description: Most parked periods to return, newest first.
           schema: { type: integer, minimum: 1, maximum: 10000, default: 5000 }
+        - $ref: "#/components/parameters/StopPlace"
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ParkedMap" }
+        default: { $ref: "#/components/responses/Problem" }
+
+  /v1/cars/{carId}/parked-places:
+    parameters: [{ $ref: "#/components/parameters/CarId" }]
+    get:
+      tags: [stats]
+      operationId: getParkedPlaces
+      summary: Where the car was parked in a range, for choosing a place filter
+      description: |
+        The parked periods that started in the range, counted by place, most used first. The
+        labels are the values `place` takes. Periods without a known place are left out. Responses
+        are gzip-compressed when the client accepts it. Feature
+        `stop_place_filter`.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StopPlaces" }
         default: { $ref: "#/components/responses/Problem" }
 
   /v1/cars/{carId}/parked-drain:
@@ -708,7 +792,8 @@ paths:
         A parked period runs from the end of a drive to the start of the next one (open-ended
         while the car is parked now). Its range and battery loss are only reported when no
         charge happened in between. With `tags` or `untagged`, parked periods are left out
-        because they cannot carry tags.
+        because they cannot carry tags. With `start_place` or `end_place`, only drives are listed;
+        with `place`, only charges and parked periods. With both, each kind keeps to its own filter.
       parameters:
         - $ref: "#/components/parameters/From"
         - $ref: "#/components/parameters/To"
@@ -726,6 +811,10 @@ paths:
           schema: { type: string, enum: [ac, dc] }
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StartPlace"
+        - $ref: "#/components/parameters/EndPlace"
+        - $ref: "#/components/parameters/BothDirections"
+        - $ref: "#/components/parameters/StopPlace"
       responses:
         "200":
           description: OK
@@ -746,6 +835,9 @@ paths:
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/TagsFilter"
         - $ref: "#/components/parameters/Untagged"
+        - $ref: "#/components/parameters/StartPlace"
+        - $ref: "#/components/parameters/EndPlace"
+        - $ref: "#/components/parameters/BothDirections"
       responses:
         "200":
           description: OK
@@ -1474,6 +1566,41 @@ components:
       in: query
       description: Keep only records without tags. Combined with `tags`, records match either.
       schema: { type: boolean }
+    StartPlace:
+      name: start_place
+      in: query
+      description: |
+        Keep only drives that started at this place: the `label` of the drive's `start`. Repeat
+        the parameter for more places; drives from any of them match. Combined with `end_place`,
+        both must match. Feature `drive_place_filter`; older servers ignore it.
+      style: form
+      explode: true
+      schema: { type: array, maxItems: 100, items: { type: string } }
+    EndPlace:
+      name: end_place
+      in: query
+      description: Like `start_place`, for the place where the drive ended (the `label` of its `end`).
+      style: form
+      explode: true
+      schema: { type: array, maxItems: 100, items: { type: string } }
+    BothDirections:
+      name: both_directions
+      in: query
+      description: |
+        Also keep the drives of the opposite direction: from any `end_place` to any `start_place`.
+        With only one of the two, drives that started or ended there match. Without either it has
+        no effect. Feature `drive_place_filter`; older servers ignore it.
+      schema: { type: boolean }
+    StopPlace:
+      name: place
+      in: query
+      description: |
+        Keep only charges and parked periods at this place: the `label` of their `place`. Repeat
+        the parameter for more places; any of them matches. Feature `stop_place_filter`; older
+        servers ignore it.
+      style: form
+      explode: true
+      schema: { type: array, maxItems: 100, items: { type: string } }
     AccelRunId:
       name: runId
       in: path
@@ -1891,7 +2018,11 @@ components:
             one-minute code: `POST /v1/pairings` and `POST /v1/pairings/claim`; apps without a key
             cannot read this list, so they probe `POST /v1/pairings` instead), `tesla_auth`
             (`teslamate.tesla_auth`: whether TeslaMate is signed in to Tesla), `server_id`
-            (`server_id`: this server's own random identifier).
+            (`server_id`: this server's own random identifier), `drive_place_filter`
+            (`start_place`, `end_place` and `both_directions` on the timeline, the drive list, drive
+            analytics and the drive map, and `GET /v1/cars/{carId}/drive-places`), `stop_place_filter`
+            (`place` on the timeline, charge and parked analytics and maps, and
+            `GET /v1/cars/{carId}/charge-places` and `GET /v1/cars/{carId}/parked-places`).
           items: { type: string, example: tags }
 
     DataStatus:
@@ -2497,6 +2628,37 @@ components:
         to: { type: integer, nullable: true, description: Exclusive; null for the open-ended last band }
         hours: { type: number }
         percent: { type: number }
+
+    DrivePlaces:
+      type: object
+      required: [routes]
+      properties:
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/DrivePlacePair" }
+
+    DrivePlacePair:
+      type: object
+      required: [drives]
+      properties:
+        start: { type: string, nullable: true, description: Label of the start place; null when it is unknown }
+        end: { type: string, nullable: true, description: Label of the end place; null when it is unknown }
+        drives: { type: integer, description: Drives from start to end }
+
+    StopPlaces:
+      type: object
+      required: [places]
+      properties:
+        places:
+          type: array
+          items: { $ref: "#/components/schemas/StopPlaceCount" }
+
+    StopPlaceCount:
+      type: object
+      required: [label, count]
+      properties:
+        label: { type: string }
+        count: { type: integer, description: Charges or parked periods at this place }
 
     Places:
       type: object

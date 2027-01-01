@@ -89,7 +89,7 @@ func (s *Server) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	info := api.ServerInfo{Version: s.Version, ApiVersion: "1", Features: []string{"stats", "tags", "versions", "tire_pressure", "data_status", "charge_kind_filter", "drive_analytics", "drive_map", "charge_analytics", "charge_map", "parked_analytics", "parked_map", "accel_runs", "notify_languages", "parked_address", "drive_temps", "year_review_story"}}
+	info := api.ServerInfo{Version: s.Version, ApiVersion: "1", Features: []string{"stats", "tags", "versions", "tire_pressure", "data_status", "charge_kind_filter", "drive_analytics", "drive_map", "charge_analytics", "charge_map", "parked_analytics", "parked_map", "accel_runs", "notify_languages", "parked_address", "drive_temps", "year_review_story", "drive_place_filter", "stop_place_filter"}}
 	info.Teslamate.SchemaVersion = v
 	compat := store.Compatibility(v)
 	info.Teslamate.Compatibility = api.ServerInfoTeslamateCompatibility(compat)
@@ -249,12 +249,16 @@ func (s *Server) ListDrives(w http.ResponseWriter, r *http.Request, carID api.Ca
 	if !ok {
 		return
 	}
+	places, ok := placeFilter(w, p.StartPlace, p.EndPlace, p.BothDirections)
+	if !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
 	}
 	s.applyRules(r, carID)
-	page, err := s.Store.Drives(r.Context(), carID, rng, cur, limit, f)
+	page, err := s.Store.Drives(r.Context(), carID, rng, cur, limit, f, places)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -349,11 +353,15 @@ func (s *Server) GetDriveAnalytics(w http.ResponseWriter, r *http.Request, carID
 		}
 		q.WeekStart = time.Weekday(*p.WeekStart)
 	}
+	places, ok := placeFilter(w, p.StartPlace, p.EndPlace, p.BothDirections)
+	if !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
 	}
-	q.Tags = f
+	q.Tags, q.Places = f, places
 	s.applyRules(r, carID)
 	out, err := s.Store.DriveAnalytics(r.Context(), carID, q, time.Now())
 	if err != nil {
@@ -373,12 +381,96 @@ func (s *Server) GetDriveMap(w http.ResponseWriter, r *http.Request, carID api.C
 	if p.Limit != nil {
 		limit = min(max(*p.Limit, 1), 10000)
 	}
+	places, ok := placeFilter(w, p.StartPlace, p.EndPlace, p.BothDirections)
+	if !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
 	}
 	s.applyRules(r, carID)
-	out, err := s.Store.DriveMap(r.Context(), carID, rng, limit, f)
+	out, err := s.Store.DriveMap(r.Context(), carID, rng, limit, f, places)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSONCompressed(w, r, http.StatusOK, out)
+}
+
+func (s *Server) GetDrivePlaces(w http.ResponseWriter, r *http.Request, carID api.CarId, p api.GetDrivePlacesParams) {
+	rng, err := store.OpenRange(p.From, p.To)
+	if err != nil {
+		problem(w, http.StatusBadRequest, "bad-request", err.Error())
+		return
+	}
+	f, ok := tagFilter(w, p.Tags, p.Untagged)
+	if !ok || !s.carExists(w, r, carID) {
+		return
+	}
+	s.applyRules(r, carID)
+	out, err := s.Store.DrivePlaces(r.Context(), carID, rng, f)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSONCompressed(w, r, http.StatusOK, out)
+}
+
+// placeFilter parses the start_place/end_place/both_directions query parameters, answering 400 when they are invalid.
+func placeFilter(w http.ResponseWriter, start, end *[]string, both *bool) (store.PlaceFilter, bool) {
+	f, err := store.ParsePlaceFilter(start, end, both)
+	if err != nil {
+		problem(w, http.StatusBadRequest, "bad-request", err.Error())
+		return f, false
+	}
+	return f, true
+}
+
+// stopPlaces parses the place query parameter, answering 400 when it is invalid.
+func stopPlaces(w http.ResponseWriter, in *[]string) ([]string, bool) {
+	at, err := store.ParseStopPlaces(in)
+	if err != nil {
+		problem(w, http.StatusBadRequest, "bad-request", err.Error())
+		return nil, false
+	}
+	return at, true
+}
+
+func (s *Server) GetChargePlaces(w http.ResponseWriter, r *http.Request, carID api.CarId, p api.GetChargePlacesParams) {
+	rng, err := store.OpenRange(p.From, p.To)
+	if err != nil {
+		problem(w, http.StatusBadRequest, "bad-request", err.Error())
+		return
+	}
+	charger, ok := chargerParam(w, (*string)(p.Charger))
+	if !ok {
+		return
+	}
+	f, ok := tagFilter(w, p.Tags, p.Untagged)
+	if !ok || !s.carExists(w, r, carID) {
+		return
+	}
+	s.applyRules(r, carID)
+	out, err := s.Store.ChargePlaces(r.Context(), carID, rng, charger, f)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSONCompressed(w, r, http.StatusOK, out)
+}
+
+func (s *Server) GetParkedPlaces(w http.ResponseWriter, r *http.Request, carID api.CarId, p api.GetParkedPlacesParams) {
+	rng, err := store.OpenRange(p.From, p.To)
+	if err != nil {
+		problem(w, http.StatusBadRequest, "bad-request", err.Error())
+		return
+	}
+	if !s.carExists(w, r, carID) {
+		return
+	}
+	s.applyRules(r, carID)
+	out, err := s.Store.ParkedPlaces(r.Context(), carID, rng)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -433,6 +525,9 @@ func (s *Server) GetChargeAnalytics(w http.ResponseWriter, r *http.Request, carI
 		return
 	}
 	q.Charger = charger
+	if q.Places.At, ok = stopPlaces(w, p.Place); !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
@@ -461,12 +556,16 @@ func (s *Server) GetChargeMap(w http.ResponseWriter, r *http.Request, carID api.
 	if !ok {
 		return
 	}
+	at, ok := stopPlaces(w, p.Place)
+	if !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
 	}
 	s.applyRules(r, carID)
-	out, err := s.Store.ChargeMap(r.Context(), carID, rng, limit, charger, f)
+	out, err := s.Store.ChargeMap(r.Context(), carID, rng, limit, charger, f, at)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -504,6 +603,11 @@ func (s *Server) GetParkedAnalytics(w http.ResponseWriter, r *http.Request, carI
 		}
 		q.WeekStart = time.Weekday(*p.WeekStart)
 	}
+	at, ok := stopPlaces(w, p.Place)
+	if !ok {
+		return
+	}
+	q.Places.At = at
 	if !s.carExists(w, r, carID) {
 		return
 	}
@@ -526,11 +630,15 @@ func (s *Server) GetParkedMap(w http.ResponseWriter, r *http.Request, carID api.
 	if p.Limit != nil {
 		limit = min(max(*p.Limit, 1), 10000)
 	}
+	at, ok := stopPlaces(w, p.Place)
+	if !ok {
+		return
+	}
 	if !s.carExists(w, r, carID) {
 		return
 	}
 	s.applyRules(r, carID)
-	out, err := s.Store.ParkedMap(r.Context(), carID, rng, limit)
+	out, err := s.Store.ParkedMap(r.Context(), carID, rng, limit, at)
 	if err != nil {
 		s.fail(w, r, err)
 		return
@@ -691,12 +799,19 @@ func (s *Server) ListTimeline(w http.ResponseWriter, r *http.Request, carID api.
 		}
 		charger = string(*p.Charger)
 	}
+	places, ok := placeFilter(w, p.StartPlace, p.EndPlace, p.BothDirections)
+	if !ok {
+		return
+	}
+	if places.At, ok = stopPlaces(w, p.Place); !ok {
+		return
+	}
 	f, ok := tagFilter(w, p.Tags, p.Untagged)
 	if !ok || !s.carExists(w, r, carID) {
 		return
 	}
 	s.applyRules(r, carID)
-	page, err := s.Store.Timeline(r.Context(), carID, rng, cur, limit, kinds, charger, f)
+	page, err := s.Store.Timeline(r.Context(), carID, rng, cur, limit, kinds, charger, f, places)
 	if err != nil {
 		s.fail(w, r, err)
 		return

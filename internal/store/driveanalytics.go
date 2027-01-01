@@ -25,7 +25,8 @@ type AnalyticsQuery struct {
 	Bucket    string // day, week or month
 	WeekStart time.Weekday
 	Tags      TagFilter
-	Charger   string // charge analytics only: ChargerAC, ChargerDC or "" for both
+	Places    PlaceFilter // its At for charge and parked analytics, the rest for drive analytics
+	Charger   string      // charge analytics only: ChargerAC, ChargerDC or "" for both
 }
 
 // analyticsDrive is the per-drive input of the aggregation. Start is UTC.
@@ -47,6 +48,7 @@ func (s *Store) DriveAnalytics(ctx context.Context, carID int32, q AnalyticsQuer
 		return api.DriveAnalytics{}, err
 	}
 	tags, untagged := q.Tags.args()
+	startPlaces, endPlaces, bothWays := q.Places.args()
 	rows, err := s.db.Query(ctx, `
 		SELECT d.start_date, COALESCE(d.distance, 0)::float8, COALESCE(d.duration_min, 0)::int,
 		       CASE WHEN c.efficiency IS NOT NULL AND d.start_rated_range_km >= d.end_rated_range_km
@@ -54,8 +56,8 @@ func (s *Store) DriveAnalytics(ctx context.Context, carID int32, q AnalyticsQuer
 		       d.outside_temp_avg::float8, d.speed_max::int
 		FROM public.drives d JOIN public.cars c ON c.id = d.car_id
 		WHERE d.car_id = $1 AND d.end_date IS NOT NULL AND d.start_date >= $2 AND d.start_date < $3
-		  AND `+tagFilterSQL("'drive'", "d.id", 4, 5)+`
-		ORDER BY d.start_date`, carID, r.From, r.To, tags, untagged)
+		  AND `+tagFilterSQL("'drive'", "d.id", 4, 5)+` AND `+placeFilterSQL("d", 6, 7, 8)+`
+		ORDER BY d.start_date`, carID, r.From, r.To, tags, untagged, startPlaces, endPlaces, bothWays)
 	if err != nil {
 		return api.DriveAnalytics{}, err
 	}
