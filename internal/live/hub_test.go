@@ -135,6 +135,7 @@ func TestDriveSession(t *testing.T) {
 	defer cancel()
 
 	h.HandleMessage("teslamate/cars/1/battery_level", "60")
+	h.HandleMessage("teslamate/cars/1/outside_temp", "-3.5")
 	h.HandleMessage("teslamate/cars/1/shift_state", "D")
 	h.HandleMessage("teslamate/cars/1/speed", "30")
 	clk.add(300 * time.Millisecond)
@@ -150,6 +151,9 @@ func TestDriveSession(t *testing.T) {
 	last := s.Samples[1]
 	if *last.SpeedKmh != 31 || *last.Lat != 1 || *last.BatteryLevel != 60 || last.ChargerPowerKw != nil {
 		t.Errorf("last sample = %+v", last)
+	}
+	if last.OutsideTempC == nil || *last.OutsideTempC != -3.5 || last.InsideTempC != nil {
+		t.Errorf("sample temperatures = %v, %v, want none inside and -3.5 outside", last.InsideTempC, last.OutsideTempC)
 	}
 
 	var sawStart, samples int

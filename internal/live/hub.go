@@ -34,7 +34,8 @@ type Session struct {
 	Samples   []Sample  `json:"samples"`
 }
 
-// Sample is one point of a session. Drive sessions fill the position and motion fields,
+// Sample is one point of a session. Drive sessions fill the position, motion and temperature
+// fields,
 // charge sessions the charger fields; both carry battery level.
 type Sample struct {
 	T               time.Time `json:"t"`
@@ -45,6 +46,8 @@ type Sample struct {
 	ElevationM      *int      `json:"elevation_m,omitempty"`
 	BatteryLevel    *int      `json:"battery_level,omitempty"`
 	RatedRangeKm    *float64  `json:"rated_range_km,omitempty"`
+	InsideTempC     *float64  `json:"inside_temp_c,omitempty"`
+	OutsideTempC    *float64  `json:"outside_temp_c,omitempty"`
 	ChargerPowerKw  *float64  `json:"charger_power_kw,omitempty"`
 	ChargerVoltageV *int      `json:"charger_voltage_v,omitempty"`
 	ChargerCurrentA *int      `json:"charger_current_a,omitempty"`
@@ -291,6 +294,8 @@ func (cs *carState) sample(now time.Time) Sample {
 		s.SpeedKmh = ptrOf[int](cs.fields["speed_kmh"])
 		s.PowerKw = ptrOf[float64](cs.fields["power_kw"])
 		s.ElevationM = ptrOf[int](cs.fields["elevation_m"])
+		s.InsideTempC = ptrOf[float64](cs.fields["inside_temp_c"])
+		s.OutsideTempC = ptrOf[float64](cs.fields["outside_temp_c"])
 	} else {
 		s.ChargerPowerKw = ptrOf[float64](cs.fields["charger_power_kw"])
 		s.ChargerVoltageV = ptrOf[int](cs.fields["charger_voltage_v"])

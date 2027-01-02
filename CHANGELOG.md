@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
   (`start_place`, `end_place`, `both_directions`; feature `drive_place_filter`), and charges and
   parked periods by where they happened (`place`; feature `stop_place_filter`). `drive-places`,
   `charge-places` and `parked-places` list the places to choose from. No database change.
+- The samples of a live drive carry the inside and outside temperature (`inside_temp_c`,
+  `outside_temp_c`; feature `live_temps`), so an app can chart them during the drive.
 
 ### Changed
 
