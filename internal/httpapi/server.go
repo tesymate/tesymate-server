@@ -89,7 +89,7 @@ func (s *Server) GetServerInfo(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	info := api.ServerInfo{Version: s.Version, ApiVersion: "1", Features: []string{"stats", "tags", "versions", "tire_pressure", "data_status", "charge_kind_filter", "drive_analytics", "drive_map", "charge_analytics", "charge_map", "parked_analytics", "parked_map", "accel_runs", "notify_languages", "parked_address", "drive_temps", "year_review_story", "drive_place_filter", "stop_place_filter"}}
+	info := api.ServerInfo{Version: s.Version, ApiVersion: "1", Features: []string{"stats", "tags", "versions", "tire_pressure", "data_status", "charge_kind_filter", "drive_analytics", "drive_map", "charge_analytics", "charge_map", "parked_analytics", "parked_map", "accel_runs", "notify_languages", "parked_address", "drive_temps", "year_review_story", "drive_place_filter", "stop_place_filter", "live_temps"}}
 	info.Teslamate.SchemaVersion = v
 	compat := store.Compatibility(v)
 	info.Teslamate.Compatibility = api.ServerInfoTeslamateCompatibility(compat)

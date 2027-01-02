@@ -2022,7 +2022,8 @@ components:
             (`start_place`, `end_place` and `both_directions` on the timeline, the drive list, drive
             analytics and the drive map, and `GET /v1/cars/{carId}/drive-places`), `stop_place_filter`
             (`place` on the timeline, charge and parked analytics and maps, and
-            `GET /v1/cars/{carId}/charge-places` and `GET /v1/cars/{carId}/parked-places`).
+            `GET /v1/cars/{carId}/charge-places` and `GET /v1/cars/{carId}/parked-places`), `live_temps`
+            (`inside_temp_c` and `outside_temp_c` in the samples of a live drive).
           items: { type: string, example: tags }
 
     DataStatus:
@@ -2274,7 +2275,9 @@ components:
     LiveSample:
       type: object
       required: [t]
-      description: Drive samples carry position and motion; charge samples carry charger values.
+      description: |
+        Drive samples carry position, motion and (feature `live_temps`) temperatures; charge samples
+        carry charger values.
       properties:
         t: { type: string, format: date-time }
         lat: { type: number, format: double }
@@ -2284,6 +2287,8 @@ components:
         elevation_m: { type: integer }
         battery_level: { type: integer }
         rated_range_km: { type: number }
+        inside_temp_c: { type: number }
+        outside_temp_c: { type: number }
         charger_power_kw: { type: number }
         charger_voltage_v: { type: integer }
         charger_current_a: { type: integer }
